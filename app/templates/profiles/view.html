@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Профиль: {{ profile.profile_name }}</h2>
+<table class="table">
+    <tr><th>Модель</th><td>{{ profile.model.name }}</td></tr>
+    <tr><th>Диаметр (DN)</th><td>{{ profile.dn }}</td></tr>
+    <tr><th>Qmin (м³/ч)</th><td>{{ profile.qmin }}</td></tr>
+    <tr><th>Qt (м³/ч)</th><td>{{ profile.qt }}</td></tr>
+    <tr><th>Qmax (м³/ч)</th><td>{{ profile.qmax }}</td></tr>
+    <tr><th>Импульсный коэффициент</th><td>{{ profile.impulse_coefficient or '—' }}</td></tr>
+    <tr><th>Допуск (малые расходы)</th><td>{{ profile.allowable_error_low }}%</td></tr>
+    <tr><th>Допуск (номинальные расходы)</th><td>{{ profile.allowable_error_high }}%</td></tr>
+    <tr><th>Активен</th><td>{{ 'Да' if profile.is_active else 'Нет' }}</td></tr>
+    <tr><th>Создатель</th><td>{{ profile.creator.full_name if profile.creator else 'Неизвестно' }}</td></tr>
+</table>
+<a href="{{ url_for('profiles.list_profiles') }}" class="btn btn-secondary">К списку</a>
+{% endblock %}

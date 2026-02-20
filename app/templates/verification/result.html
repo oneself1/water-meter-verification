@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Результат поверки</h2>
+<p>Поверка #{{ verif.id }} для счётчика {{ verif.meter_serial }}</p>
+<p>Начальные показания: {{ verif.start_value }}</p>
+<p>Конечные показания: {{ verif.end_value }}</p>
+<p>Эталонный объём: {{ verif.etalon_value }} л</p>
+
+<div class="alert alert-info">
+    <strong>Расчёт погрешности и формирование акта будут реализованы позже.</strong>
+</div>
+
+<a href="{{ url_for('main.index') }}" class="btn btn-secondary">На главную</a>
+{% endblock %}

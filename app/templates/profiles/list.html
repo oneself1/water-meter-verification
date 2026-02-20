@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Профили приборов</h2>
+{% if current_user.is_advanced() or current_user.is_admin() %}
+    <a href="{{ url_for('profiles.create_profile') }}" class="btn btn-primary mb-3">Создать профиль</a>
+{% endif %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Модель</th>
+            <th>DN</th>
+            <th>Qmin</th>
+            <th>Qt</th>
+            <th>Qmax</th>
+            <th>Допуск (низкий)</th>
+            <th>Допуск (высокий)</th>
+            <th>Активен</th>
+            <th>Создатель</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for profile in profiles %}
+        <tr>
+            <td>{{ profile.profile_name }}</td>
+            <td>{{ profile.model.name if profile.model else 'N/A' }}</td>
+            <td>{{ profile.dn }}</td>
+            <td>{{ profile.qmin }}</td>
+            <td>{{ profile.qt }}</td>
+            <td>{{ profile.qmax }}</td>
+            <td>{{ profile.allowable_error_low }}%</td>
+            <td>{{ profile.allowable_error_high }}%</td>
+            <td>
+                {% if profile.is_active %}
+                    <span class="badge bg-success">Да</span>
+                {% else %}
+                    <span class="badge bg-danger">Нет</span>
+                {% endif %}
+            </td>
+            <td>{{ profile.creator.full_name if profile.creator else 'Неизвестно' }}</td>
+            <td>
+                <a href="{{ url_for('profiles.view_profile', profile_id=profile.id) }}" class="btn btn-sm btn-info">Просмотр</a>
+                {% if current_user.is_advanced() or current_user.is_admin() %}
+                    {% if current_user.role == 'admin' or profile.created_by == current_user.id %}
+                        <a href="{{ url_for('profiles.edit_profile', profile_id=profile.id) }}" class="btn btn-sm btn-primary">Редактировать</a>
+                        <form action="{{ url_for('profiles.toggle_profile_active', profile_id=profile.id) }}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-{% if profile.is_active %}warning{% else %}success{% endif %}" onclick="return confirm('{% if profile.is_active %}Деактивировать{% else %}Активировать{% endif %} профиль?')">
+                                {% if profile.is_active %}Деактивировать{% else %}Активировать{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

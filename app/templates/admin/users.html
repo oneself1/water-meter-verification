@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Управление пользователями</h2>
+<a href="{{ url_for('admin.user_create') }}" class="btn btn-primary mb-3">Создать пользователя</a>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Табельный номер</th>
+            <th>ФИО</th>
+            <th>Роль</th>
+            <th>Активен</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.badge_number }}</td>
+            <td>{{ user.full_name }}</td>
+            <td>{{ user.role }}</td>
+            <td>
+                {% if user.is_active %}
+                    <span class="badge bg-success">Да</span>
+                {% else %}
+                    <span class="badge bg-danger">Нет</span>
+                {% endif %}
+            </td>
+            <td>
+                <form action="{{ url_for('admin.user_reset_password', user_id=user.id) }}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('Сбросить пароль пользователя {{ user.full_name }}?')">Сбросить пароль</button>
+                </form>
+                {% if user.id != current_user.id %}
+                <form action="{{ url_for('admin.user_toggle_active', user_id=user.id) }}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-{% if user.is_active %}danger{% else %}success{% endif %} btn-sm" onclick="return confirm('{% if user.is_active %}Деактивировать{% else %}Активировать{% endif %} пользователя {{ user.full_name }}?')">
+                        {% if user.is_active %}Деактивировать{% else %}Активировать{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

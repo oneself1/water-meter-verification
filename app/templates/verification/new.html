@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Новая поверка</h2>
+<form method="post" id="verificationForm">
+    <div class="mb-3">
+        <label for="modelSelect" class="form-label">Модель прибора</label>
+        <select class="form-select" id="modelSelect" required>
+            <option value="">Выберите модель</option>
+            {% for model in models %}
+                <option value="{{ model.id }}">{{ model.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="profileSelect" class="form-label">Профиль</label>
+        <div class="d-flex">
+            <select class="form-select" id="profileSelect" name="profile_id" required>
+                <option value="">Сначала выберите модель</option>
+            </select>
+            {% if current_user.is_advanced() or current_user.is_admin() %}
+                <button type="button" class="btn btn-outline-success ms-2" id="quickCreateBtn">+</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="meterSerial" class="form-label">Заводской номер</label>
+        <input type="text" class="form-control" id="meterSerial" name="meter_serial" required>
+    </div>
+
+    <div class="mb-3">
+        <label for="lastCheckDate" class="form-label">Дата последней поверки (опционально)</label>
+        <input type="date" class="form-control" id="lastCheckDate" name="last_check_date">
+    </div>
+
+    <button type="submit" class="btn btn-primary">Начать поверку</button>
+    <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Отмена</a>
+</form>
+
+<!-- Модальное окно для быстрого создания профиля (оставляем без изменений) -->
+{% if current_user.is_advanced() or current_user.is_admin() %}
+<div class="modal fade" id="quickCreateModal" tabindex="-1" aria-labelledby="quickCreateModalLabel" aria-hidden="true">
+    <div class="modal-content">
+        <!-- содержимое модалки такое же, как ранее -->
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modelSelect = document.getElementById('modelSelect');
+    const profileSelect = document.getElementById('profileSelect');
+
+    if (!modelSelect) {
+        console.error('Элемент modelSelect не найден');
+        return;
+    }
+
+    modelSelect.addEventListener('change', function() {
+        const modelId = this.value;
+        console.log('Выбрана модель с ID:', modelId);
+
+        if (!modelId) {
+            profileSelect.innerHTML = '<option value="">Сначала выберите модель</option>';
+            return;
+        }
+
+        profileSelect.innerHTML = '<option value="">Загрузка...</option>';
+
+        fetch('/verification/api/profiles/' + modelId)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Ошибка сети: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Получены данные:', data);
+                profileSelect.innerHTML = '<option value="">Выберите профиль</option>';
+                data.forEach(p => {
+                    const option = document.createElement('option');
+                    option.value = p.id;
+                    option.textContent = p.name + ' (DN' + p.dn + ')';
+                    profileSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Ошибка при загрузке профилей:', error);
+                profileSelect.innerHTML = '<option value="">Ошибка загрузки</option>';
+            });
+    });
+
+    // Обработчик для быстрого создания профиля (можно оставить как есть)
+    const quickCreateBtn = document.getElementById('quickCreateBtn');
+    if (quickCreateBtn) {
+        quickCreateBtn.addEventListener('click', function() {
+            const modelId = modelSelect.value;
+            if (!modelId) {
+                alert('Сначала выберите модель');
+                return;
+            }
+            // Здесь логика открытия модалки
+        });
+    }
+});
+</script>
+{% endblock %}

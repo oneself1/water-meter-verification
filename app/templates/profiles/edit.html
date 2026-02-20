@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Редактирование профиля</h2>
+<form method="post">
+    <div class="mb-3">
+        <label for="meter_model_id" class="form-label">Модель</label>
+        <select class="form-select" id="meter_model_id" name="meter_model_id" required>
+            <option value="">Выберите модель</option>
+            {% for model in models %}
+                <option value="{{ model.id }}" {% if model.id == profile.meter_model_id %}selected{% endif %}>{{ model.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="profile_name" class="form-label">Название профиля</label>
+        <input type="text" class="form-control" id="profile_name" name="profile_name" value="{{ profile.profile_name }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="dn" class="form-label">Диаметр условного прохода (DN)</label>
+        <input type="number" class="form-control" id="dn" name="dn" value="{{ profile.dn }}" required>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label for="qmin" class="form-label">Qmin (м³/ч)</label>
+            <input type="number" step="0.001" class="form-control" id="qmin" name="qmin" value="{{ profile.qmin }}" required>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label for="qt" class="form-label">Qt (м³/ч)</label>
+            <input type="number" step="0.001" class="form-control" id="qt" name="qt" value="{{ profile.qt }}" required>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label for="qmax" class="form-label">Qmax (м³/ч)</label>
+            <input type="number" step="0.001" class="form-control" id="qmax" name="qmax" value="{{ profile.qmax }}" required>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label for="impulse_coefficient" class="form-label">Импульсный коэффициент (опционально)</label>
+        <input type="number" step="0.001" class="form-control" id="impulse_coefficient" name="impulse_coefficient" value="{{ profile.impulse_coefficient or '' }}">
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label for="allowable_error_low" class="form-label">Допустимая погрешность для малых расходов (%)</label>
+            <input type="number" step="0.1" class="form-control" id="allowable_error_low" name="allowable_error_low" value="{{ profile.allowable_error_low }}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="allowable_error_high" class="form-label">Допустимая погрешность для номинальных расходов (%)</label>
+            <input type="number" step="0.1" class="form-control" id="allowable_error_high" name="allowable_error_high" value="{{ profile.allowable_error_high }}" required>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a href="{{ url_for('profiles.list_profiles') }}" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}

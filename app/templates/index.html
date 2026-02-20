@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="jumbotron">
+    <h1 class="display-4">Система поверки счётчиков воды</h1>
+    <p class="lead">Добро пожаловать!</p>
+    <hr class="my-4">
+    {% if current_user.is_authenticated %}
+        <a class="btn btn-success btn-lg" href="{{ url_for('verification.new_verification') }}" role="button">Новая поверка</a>
+    {% else %}
+        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login') }}" role="button">Войти</a>
+    {% endif %}
+</div>
+{% endblock %}

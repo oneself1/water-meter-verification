@@ -1,0 +1,97 @@
+
+
+services:
+  db:
+    image: postgres:15
+    container_name: water_meter_db
+    environment:
+      POSTGRES_USER: water_user
+      POSTGRES_PASSWORD: water_password
+      POSTGRES_DB: water_meter
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"  # проброс на случай, если нужен внешний доступ
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: water_meter_redis
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  web:
+    build: .
+    container_name: water_meter_web
+    command: flask run --host=0.0.0.0 --port=5000 --reload
+    volumes:
+      - .:/app          # монтируем код для hot-reload
+      - uploads_volume:/app/uploads
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_APP: run.py
+      FLASK_ENV: development
+      DATABASE_URL: postgresql://water_user:water_password@db:5432/water_meter
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      SECRET_KEY: dev-secret-key-change-in-production
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+  celery_worker:
+    build: .
+    container_name: water_meter_celery
+    command: celery -A tasks.celery worker --loglevel=info
+    volumes:
+      - .:/app
+      - uploads_volume:/app/uploads
+    environment:
+      DATABASE_URL: postgresql://water_user:water_password@db:5432/water_meter
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      SECRET_KEY: dev-secret-key-change-in-production
+    depends_on:
+      - web
+      - redis
+      - db
+    restart: unless-stopped
+
+  # Опционально: Flower для мониторинга Celery
+  flower:
+    build: .
+    container_name: water_meter_flower
+    command: celery -A tasks.celery flower --port=5555
+    ports:
+      - "5555:5555"
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    depends_on:
+      - celery_worker
+      - redis
+    restart: unless-stopped
+
+  meter-reader:
+    build: D:/meter-reader/flask_meter_reader   # путь к папке с Dockerfile
+    container_name: meter-reader
+    volumes:
+      - uploads_volume:/app/uploads   # общий volume для доступа к фото
+    ports:
+      - "5002:5000"   # проброс порта для отладки (веб-интерфейс)
+    environment:
+      - FLASK_RUN_HOST=0.0.0.0
+      - FLASK_RUN_PORT=5000
+    restart: unless-stopped
+    networks:
+      - default       # та же сеть, что и ваши контейнеры
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads_volume:
