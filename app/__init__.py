@@ -2,6 +2,21 @@ from flask import Flask
 from config import Config
 from app.extensions import db, migrate, socketio, login_manager
 from flask_socketio import join_room
+import logging
+from logging.handlers import RotatingFileHandler
+import os
+
+def setup_logging(app):
+    if not os.path.exists('logs'):
+        os.mkdir('logs')
+    file_handler = RotatingFileHandler('logs/app.log', maxBytes=10240, backupCount=10)
+    file_handler.setFormatter(logging.Formatter(
+        '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+    ))
+    file_handler.setLevel(logging.INFO)
+    app.logger.addHandler(file_handler)
+    app.logger.setLevel(logging.INFO)
+    app.logger.info('App started')
 
 def create_app(config_class=Config):
     app = Flask(__name__)
@@ -14,7 +29,6 @@ def create_app(config_class=Config):
     login_manager.login_view = 'auth.login'
     login_manager.login_message = 'Пожалуйста, войдите для доступа.'
 
-    # Регистрация обработчиков SocketIO
     @socketio.on('join')
     def handle_join(data):
         task_id = data.get('task_id')
@@ -38,8 +52,6 @@ def create_app(config_class=Config):
     app.register_blueprint(history_bp)
     app.register_blueprint(api_bp)
 
-    # Импорт моделей не требуется – они загрузятся при первом обращении
-
     # Настройка Celery
     from tasks.celery import celery
     celery.conf.update(
@@ -53,6 +65,19 @@ def create_app(config_class=Config):
             with app.app_context():
                 return self.run(*args, **kwargs)
     celery.Task = ContextTask
+
+    # Настройка логирования
+    setup_logging(app)
+
+    # Контекстный процессор для уведомлений
+    @app.context_processor
+    def inject_unread_count():
+        from flask_login import current_user
+        if current_user.is_authenticated and current_user.is_admin():
+            from app.models import Notification
+            unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+            return dict(unread_count=unread_count)
+        return dict(unread_count=0)
 
     return app
 

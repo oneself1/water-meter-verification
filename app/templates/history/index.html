@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>История поверок</h2>
+
+<!-- Фильтры -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Модель</label>
+                <select name="model_id" class="form-select">
+                    <option value="">Все модели</option>
+                    {% for model in models %}
+                        <option value="{{ model.id }}" {% if request.args.get('model_id')|int == model.id %}selected{% endif %}>{{ model.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Заводской номер</label>
+                <input type="text" name="serial" class="form-control" value="{{ request.args.get('serial', '') }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Результат</label>
+                <select name="status" class="form-select">
+                    <option value="">Все</option>
+                    <option value="passed" {% if request.args.get('status') == 'passed' %}selected{% endif %}>Годен</option>
+                    <option value="failed" {% if request.args.get('status') == 'failed' %}selected{% endif %}>Не годен</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Дата с</label>
+                <input type="date" name="date_from" class="form-control" value="{{ request.args.get('date_from', '') }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Дата по</label>
+                <input type="date" name="date_to" class="form-control" value="{{ request.args.get('date_to', '') }}">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Применить фильтры</button>
+                <a href="{{ url_for('history.index') }}" class="btn btn-outline-secondary">Сбросить</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Таблица -->
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Модель</th>
+                <th>Зав. номер</th>
+                <th>Нач.</th>
+                <th>Кон.</th>
+                <th>Эталон</th>
+                <th>Погрешность</th>
+                <th>Результат</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in verifications.items %}
+            <tr>
+                <td>{{ v.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>{{ v.meter_profile.model.name if v.meter_profile else '—' }}</td>
+                <td>{{ v.meter_serial }}</td>
+                <td>{{ v.start_value }}</td>
+                <td>{{ v.end_value }}</td>
+                <td>{{ v.etalon_value }}</td>
+                <td>{{ "%.2f"|format(v.error_percent) if v.error_percent is not none else '—' }}%</td>
+                <td>
+                    {% if v.is_passed is not none %}
+                        {% if v.is_passed %}
+                            <span class="badge bg-success">Годен</span>
+                        {% else %}
+                            <span class="badge bg-danger">Не годен</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-secondary">Не завершена</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('verification.result', verif_id=v.id) }}" class="btn btn-sm btn-info" title="Просмотр"><i class="bi bi-eye"></i></a>
+                    {% if v.act_file_path %}
+                        <a href="{{ url_for('verification.download_act', verif_id=v.id) }}" class="btn btn-sm btn-success" title="Скачать акт"><i class="bi bi-file-earmark-excel"></i></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="9" class="text-center">Поверок не найдено</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Пагинация -->
+{% if verifications.pages > 1 %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if verifications.has_prev %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('history.index', page=verifications.prev_num, **request.args) }}">Назад</a></li>
+        {% endif %}
+        {% for page in verifications.iter_pages() %}
+            {% if page %}
+                <li class="page-item {% if page == verifications.page %}active{% endif %}"><a class="page-link" href="{{ url_for('history.index', page=page, **request.args) }}">{{ page }}</a></li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+        {% if verifications.has_next %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('history.index', page=verifications.next_num, **request.args) }}">Вперёд</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

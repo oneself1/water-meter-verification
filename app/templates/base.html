@@ -4,7 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Поверка счётчиков воды</title>
+    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Кастомные стили -->
+    <style>
+        :root {
+            --bs-border-radius: 0.5rem;
+            --bs-border-radius-lg: 0.75rem;
+        }
+        .btn {
+            border-radius: var(--bs-border-radius-lg);
+            padding: 0.75rem 1.5rem;
+        }
+        .navbar-nav .nav-link.active {
+            font-weight: 500;
+            color: var(--bs-primary) !important;
+        }
+    </style>
 </head>
 <body>
     <!-- Навигационная панель -->
@@ -21,24 +39,42 @@
                             <span class="nav-link">{{ current_user.full_name }} ({{ current_user.role }})</span>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.logout') }}">Выход</a>
+                            <a class="nav-link {% if request.endpoint == 'auth.logout' %}active{% endif %}" href="{{ url_for('auth.logout') }}">
+                                <i class="bi bi-box-arrow-right"></i> Выход
+                            </a>
                         </li>
-                        <!-- Ссылки, доступные только администратору -->
+                        <!-- Админские ссылки -->
                         {% if current_user.role == 'admin' %}
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for('admin.users_list') }}">Пользователи</a>
+                                <a class="nav-link {% if request.endpoint == 'admin.users_list' %}active{% endif %}" href="{{ url_for('admin.users_list') }}">
+                                    <i class="bi bi-people"></i> Пользователи
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ url_for('admin.models_list') }}">Модели</a>
+                                <a class="nav-link {% if request.endpoint == 'admin.models_list' %}active{% endif %}" href="{{ url_for('admin.models_list') }}">
+                                    <i class="bi bi-grid-3x3-gap-fill"></i> Модели
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.endpoint == 'admin.notifications' %}active{% endif %}" href="{{ url_for('admin.notifications') }}">
+                                    <i class="bi bi-bell"></i> Уведомления
+                                    {% if unread_count %}
+                                    <span class="badge bg-danger">{{ unread_count }}</span>
+                                    {% endif %}
+                                </a>
                             </li>
                         {% endif %}
-                        <!-- Ссылка на профили доступна всем аутентифицированным -->
+                        <!-- Профили (доступны всем аутентифицированным) -->
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('profiles.list_profiles') }}">Профили</a>
+                            <a class="nav-link {% if request.endpoint == 'profiles.list_profiles' %}active{% endif %}" href="{{ url_for('profiles.list_profiles') }}">
+                                <i class="bi bi-file-earmark-text"></i> Профили
+                            </a>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('auth.login') }}">Вход</a>
+                            <a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}">
+                                <i class="bi bi-box-arrow-in-right"></i> Вход
+                            </a>
                         </li>
                     {% endif %}
                 </ul>
@@ -46,7 +82,7 @@
         </div>
     </nav>
 
-    <!-- Основной контент с flashed сообщениями -->
+    <!-- Основной контент -->
     <main class="container mt-4">
         {% with messages = get_flashed_messages() %}
             {% if messages %}
@@ -58,8 +94,30 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Bootstrap JS (обязательно для работы навигации и модалок) -->
+    <!-- Toast-контейнер для уведомлений -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="bi bi-info-circle me-2"></i>
+                <strong class="me-auto">Уведомление</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body"></div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Скрипт для уведомлений -->
+    <script>
+        function showToast(message, type = 'info') {
+            const toastEl = document.getElementById('liveToast');
+            const toastBody = toastEl.querySelector('.toast-body');
+            toastBody.textContent = message;
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

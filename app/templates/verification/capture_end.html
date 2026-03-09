@@ -2,30 +2,46 @@
 {% block content %}
 <h2>Съёмка конечных показаний</h2>
 <p>Поверка #{{ verif.id }} для счётчика {{ verif.meter_serial }}</p>
-<p>Эталонный объём: {{ verif.etalon_value }} л</p>
+<p><i class="bi bi-droplet"></i> Эталонный объём: {{ verif.etalon_value }} л</p>
 
 <div class="row">
     <div class="col-md-6">
         <div id="camera-container">
-            <video id="video" width="100%" height="auto" autoplay playsinline style="border:1px solid #ccc;"></video>
+            <video id="video" width="100%" height="auto" autoplay playsinline style="border:1px solid #ccc; border-radius: 0.5rem;"></video>
             <canvas id="canvas" style="display:none;"></canvas>
-            <div class="mt-2">
-                <button id="capture-btn" class="btn btn-primary">Сделать снимок</button>
-                <button id="upload-btn" class="btn btn-secondary">Загрузить фото</button>
+            <div class="camera-controls d-flex gap-2 mt-3">
+                <button id="capture-btn" class="btn btn-primary btn-lg flex-fill">
+                    <i class="bi bi-camera"></i> Снимок
+                </button>
+                <button id="upload-btn" class="btn btn-secondary btn-lg flex-fill">
+                    <i class="bi bi-image"></i> Загрузить
+                </button>
             </div>
             <input type="file" id="file-input" accept="image/*" style="display:none;">
             <div id="camera-error" class="alert alert-warning mt-2" style="display:none;">
-                Камера не найдена. Используйте загрузку фото.
+                <i class="bi bi-exclamation-triangle"></i> Камера не найдена. Используйте загрузку фото.
             </div>
         </div>
 
+        <!-- Индикатор распознавания -->
+        <div id="ocr-progress" class="mt-3 text-center" style="display: none;">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Распознавание...</p>
+        </div>
+
         <div id="preview-container" style="display:none; margin-top:20px;">
-            <img id="preview" src="" alt="Превью" style="max-width:100%;">
-            <div class="mt-2">
-                <label for="ocr-result">Распознанные цифры:</label>
-                <input type="text" id="ocr-result" class="form-control" placeholder="Введите цифры вручную">
-                <button id="confirm-btn" class="btn btn-success mt-2">Подтвердить</button>
-                <button id="retake-btn" class="btn btn-warning mt-2">Переснять</button>
+            <img id="preview" src="" alt="Превью" style="max-width:100%; border-radius: 0.5rem;">
+            <div class="mt-3">
+                <label for="ocr-result" class="form-label fw-bold">Распознанные цифры:</label>
+                <input type="text" id="ocr-result" class="form-control form-control-lg" placeholder="Введите цифры вручную">
+                <div class="d-flex gap-2 mt-2">
+                    <button id="confirm-btn" class="btn btn-success flex-fill">
+                        <i class="bi bi-check-lg"></i> Подтвердить
+                    </button>
+                    <button id="retake-btn" class="btn btn-outline-warning flex-fill">
+                        <i class="bi bi-arrow-repeat"></i> Переснять
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -48,11 +64,20 @@ document.addEventListener('DOMContentLoaded', function() {
     const confirmBtn = document.getElementById('confirm-btn');
     const retakeBtn = document.getElementById('retake-btn');
     const cameraError = document.getElementById('camera-error');
+    const ocrProgress = document.getElementById('ocr-progress');
 
     let stream = null;
     let currentTaskId = null;
     let currentTempFilename = null;
     let pollInterval = null;
+
+    function showToast(message, type = 'info') {
+        const toastEl = document.getElementById('liveToast');
+        const toastBody = toastEl.querySelector('.toast-body');
+        toastBody.textContent = message;
+        const toast = new bootstrap.Toast(toastEl);
+        toast.show();
+    }
 
     async function startCamera() {
         try {
@@ -68,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     captureBtn.addEventListener('click', function() {
         if (!stream) {
-            alert('Камера не доступна. Используйте загрузку фото.');
+            showToast('Камера не доступна. Используйте загрузку фото.', 'warning');
             return;
         }
         canvas.width = video.videoWidth;
@@ -129,7 +154,9 @@ document.addEventListener('DOMContentLoaded', function() {
         let formData = new FormData();
         formData.append('photo', file, filename);
         formData.append('verif_id', {{ verif.id }});
-        formData.append('type', 'end');   // <-- тип end
+        formData.append('type', 'end');  // тип end
+
+        ocrProgress.style.display = 'block';
 
         fetch('/verification/api/upload_photo', {
             method: 'POST',
@@ -137,8 +164,9 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .then(response => response.json())
         .then(data => {
+            ocrProgress.style.display = 'none';
             if (data.error) {
-                alert(data.error);
+                showToast(data.error, 'danger');
                 return;
             }
             currentTaskId = data.task_id;
@@ -150,7 +178,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
             startPolling(currentTaskId);
         })
-        .catch(err => console.error('Ошибка загрузки:', err));
+        .catch(err => {
+            ocrProgress.style.display = 'none';
+            showToast('Ошибка загрузки: ' + err.message, 'danger');
+            console.error(err);
+        });
     }
 
     function startPolling(taskId) {
@@ -165,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (data.result && data.result.result) {
                             ocrResult.value = data.result.result;
                         } else {
-                            alert('Не удалось распознать цифры. Введите вручную.');
+                            showToast('Не удалось распознать цифры. Введите вручную.', 'warning');
                         }
                     }
                 })
@@ -176,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function() {
     confirmBtn.addEventListener('click', function() {
         const value = ocrResult.value.trim();
         if (!value) {
-            alert('Введите показания');
+            showToast('Введите показания', 'warning');
             return;
         }
         fetch('/verification/api/confirm-reading', {
@@ -185,7 +217,7 @@ document.addEventListener('DOMContentLoaded', function() {
             body: JSON.stringify({
                 verif_id: {{ verif.id }},
                 value: value,
-                type: 'end',   // <-- тип end
+                type: 'end',
                 temp_filename: currentTempFilename
             })
         })
@@ -194,10 +226,13 @@ document.addEventListener('DOMContentLoaded', function() {
             if (data.success) {
                 window.location.href = data.redirect;
             } else {
-                alert(data.error);
+                showToast(data.error || 'Ошибка подтверждения', 'danger');
             }
         })
-        .catch(err => console.error('Ошибка подтверждения:', err));
+        .catch(err => {
+            showToast('Ошибка подтверждения: ' + err.message, 'danger');
+            console.error(err);
+        });
     });
 
     retakeBtn.addEventListener('click', function() {
@@ -208,6 +243,7 @@ document.addEventListener('DOMContentLoaded', function() {
             clearInterval(pollInterval);
             pollInterval = null;
         }
+        ocrProgress.style.display = 'none';
         currentTaskId = null;
         currentTempFilename = null;
     });

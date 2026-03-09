@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Управление пользователями</h2>
-<a href="{{ url_for('admin.user_create') }}" class="btn btn-primary mb-3">Создать пользователя</a>
+<a href="{{ url_for('admin.user_create') }}" class="btn btn-primary mb-3">
+    <i class="bi bi-person-plus"></i> Создать пользователя
+</a>
 <table class="table table-striped">
     <thead>
         <tr>
@@ -22,19 +24,21 @@
             <td>{{ user.role }}</td>
             <td>
                 {% if user.is_active %}
-                    <span class="badge bg-success">Да</span>
+                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Да</span>
                 {% else %}
-                    <span class="badge bg-danger">Нет</span>
+                    <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Нет</span>
                 {% endif %}
             </td>
             <td>
                 <form action="{{ url_for('admin.user_reset_password', user_id=user.id) }}" method="post" style="display:inline;">
-                    <button type="submit" class="btn btn-warning btn-sm" onclick="return confirm('Сбросить пароль пользователя {{ user.full_name }}?')">Сбросить пароль</button>
+                    <button type="submit" class="btn btn-sm btn-warning" title="Сбросить пароль" onclick="return confirm('Сбросить пароль пользователя {{ user.full_name }}?')">
+                        <i class="bi bi-key"></i>
+                    </button>
                 </form>
                 {% if user.id != current_user.id %}
                 <form action="{{ url_for('admin.user_toggle_active', user_id=user.id) }}" method="post" style="display:inline;">
-                    <button type="submit" class="btn btn-{% if user.is_active %}danger{% else %}success{% endif %} btn-sm" onclick="return confirm('{% if user.is_active %}Деактивировать{% else %}Активировать{% endif %} пользователя {{ user.full_name }}?')">
-                        {% if user.is_active %}Деактивировать{% else %}Активировать{% endif %}
+                    <button type="submit" class="btn btn-sm btn-{% if user.is_active %}danger{% else %}success{% endif %}" title="{% if user.is_active %}Деактивировать{% else %}Активировать{% endif %}" onclick="return confirm('{% if user.is_active %}Деактивировать{% else %}Активировать{% endif %} пользователя {{ user.full_name }}?')">
+                        <i class="bi {% if user.is_active %}bi-pause-circle{% else %}bi-play-circle{% endif %}"></i>
                     </button>
                 </form>
                 {% endif %}

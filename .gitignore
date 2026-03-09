@@ -1,5 +1,12 @@
-.env
-__pycache__/
-*.pyc
-instance/
-uploads/
+# Добавить правила в .gitignore
+echo "logs/" >> .gitignore
+echo "celerybeat-schedule" >> .gitignore
+echo ".idea/" >> .gitignore
+
+# Удалить временные файлы из индекса, но оставить на диске
+git rm --cached -r logs/
+git rm --cached celerybeat-schedule
+git rm --cached -r .idea/
+
+# Добавить изменённый .gitignore в индекс
+git add .gitignore

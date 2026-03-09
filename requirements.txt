@@ -15,3 +15,5 @@ python-dotenv
 pytesseract
 flower
 requests
+pytest
+pytest-flask

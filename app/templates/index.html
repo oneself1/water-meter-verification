@@ -1,13 +1,46 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="jumbotron">
-    <h1 class="display-4">Система поверки счётчиков воды</h1>
-    <p class="lead">Добро пожаловать!</p>
-    <hr class="my-4">
-    {% if current_user.is_authenticated %}
-        <a class="btn btn-success btn-lg" href="{{ url_for('verification.new_verification') }}" role="button">Новая поверка</a>
-    {% else %}
-        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login') }}" role="button">Войти</a>
-    {% endif %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Последняя поверка</h2>
+        {% if last_verification %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Счётчик {{ last_verification.meter_serial }}</h5>
+                <p class="card-text">
+                    <i class="bi bi-calendar"></i> {{ last_verification.created_at.strftime('%d.%m.%Y %H:%M') }}<br>
+                    <i class="bi bi-arrow-right-circle"></i> Показания: {{ last_verification.start_value }} → {{ last_verification.end_value }}<br>
+                    <i class="bi bi-check-circle"></i> Результат:
+                    {% if last_verification.is_passed %}
+                        <span class="badge bg-success">Годен</span>
+                    {% else %}
+                        <span class="badge bg-danger">Не годен</span>
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('verification.result', verif_id=last_verification.id) }}" class="btn btn-primary">
+                    <i class="bi bi-eye"></i> Подробнее
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <p>Поверок пока нет. <a href="{{ url_for('verification.new_verification') }}">Начать новую</a></p>
+        {% endif %}
+    </div>
+    <div class="col-md-4">
+        <h2>Быстрые действия</h2>
+        <div class="d-grid gap-3">
+            <a href="{{ url_for('verification.new_verification') }}" class="btn btn-success btn-lg">
+                <i class="bi bi-plus-circle"></i> Новая поверка
+            </a>
+            <a href="{{ url_for('history.index') }}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-clock-history"></i> История
+            </a>
+            {% if current_user.is_authenticated and (current_user.is_admin() or current_user.is_advanced()) %}
+            <a href="{{ url_for('profiles.list_profiles') }}" class="btn btn-outline-primary btn-lg">
+                <i class="bi bi-gear"></i> Профили
+            </a>
+            {% endif %}
+        </div>
+    </div>
 </div>
 {% endblock %}

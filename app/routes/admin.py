@@ -1,12 +1,30 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
 from flask_login import current_user
+from functools import wraps
 from app.extensions import db
-from app.models import User, MeterModel
+from app.models import User, MeterModel, Notification
 from app.decorators import admin_required, advanced_required
 import secrets
 import string
 
 bp = Blueprint('admin', __name__, url_prefix='/admin')
+
+# Декораторы (уже есть)
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or current_user.role != 'admin':
+            abort(403)
+        return f(*args, **kwargs)
+    return decorated_function
+
+def advanced_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or current_user.role not in ['advanced', 'admin']:
+            abort(403)
+        return f(*args, **kwargs)
+    return decorated_function
 
 # --- Управление пользователями ---
 @bp.route('/users')
@@ -124,3 +142,40 @@ def model_toggle_active(model_id):
     status = 'активирована' if model.is_active else 'деактивирована'
     flash(f'Модель "{model.name}" {status}', 'success')
     return redirect(url_for('admin.models_list'))
+
+# --- Уведомления ---
+@bp.route('/notifications')
+@admin_required
+def notifications():
+    page = request.args.get('page', 1, type=int)
+    per_page = 20
+    notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.created_at.desc()).paginate(page=page, per_page=per_page)
+    unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+    return render_template('admin/notifications.html', notifications=notifications, unread_count=unread_count)
+
+@bp.route('/notifications/<int:notif_id>/read', methods=['POST'])
+@admin_required
+def mark_read(notif_id):
+    notif = Notification.query.get_or_404(notif_id)
+    if notif.user_id != current_user.id:
+        abort(403)
+    notif.is_read = True
+    db.session.commit()
+    return redirect(url_for('admin.notifications'))
+
+@bp.route('/notifications/read-all', methods=['POST'])
+@admin_required
+def mark_all_read():
+    Notification.query.filter_by(user_id=current_user.id, is_read=False).update({'is_read': True})
+    db.session.commit()
+    return redirect(url_for('admin.notifications'))
+
+@bp.route('/notifications/<int:notif_id>/delete', methods=['POST'])
+@admin_required
+def delete_notification(notif_id):
+    notif = Notification.query.get_or_404(notif_id)
+    if notif.user_id != current_user.id:
+        abort(403)
+    db.session.delete(notif)
+    db.session.commit()
+    return redirect(url_for('admin.notifications'))

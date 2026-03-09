@@ -81,11 +81,13 @@ def enter_etalon(verif_id):
 
     if request.method == 'POST':
         etalon = request.form.get('etalon')
+        comment = request.form.get('comment')
         if not etalon:
             flash('Введите эталонный объём', 'danger')
             return redirect(url_for('verification.enter_etalon', verif_id=verif_id))
         try:
             verif.etalon_value = float(etalon)
+            verif.comment = comment
             db.session.commit()
             return redirect(url_for('verification.capture_end', verif_id=verif_id))
         except ValueError:

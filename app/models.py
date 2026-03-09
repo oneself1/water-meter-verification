@@ -27,13 +27,11 @@ class User(UserMixin, db.Model):
     def is_advanced(self):
         return self.role in ['advanced', 'admin']
 
-
 class MeterModel(db.Model):
     __tablename__ = 'meter_models'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), unique=True, nullable=False)
     is_active = db.Column(db.Boolean, default=True)
-
 
 class MeterProfile(db.Model):
     __tablename__ = 'meter_profiles'
@@ -51,10 +49,8 @@ class MeterProfile(db.Model):
     created_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    # связи
     model = db.relationship('MeterModel')
     creator = db.relationship('User', foreign_keys=[created_by])
-
 
 class Verification(db.Model):
     __tablename__ = 'verifications'
@@ -72,11 +68,11 @@ class Verification(db.Model):
     photo_end = db.Column(db.String(200))
     act_file_path = db.Column(db.String(200))
     status = db.Column(db.String(20), default='in_progress')
-    extra_data = db.Column(db.JSON)
+    comment = db.Column(db.Text, nullable=True)  # комментарий к поверке
+    extra_data = db.Column(db.JSON)  # может хранить список дополнительных фото и другие данные
 
     user = db.relationship('User')
     meter_profile = db.relationship('MeterProfile')
-
 
 class AuditLog(db.Model):
     __tablename__ = 'audit_logs'
@@ -86,7 +82,6 @@ class AuditLog(db.Model):
     action = db.Column(db.String(50))
     details = db.Column(db.JSON)
 
-
 class OCRCorrection(db.Model):
     __tablename__ = 'ocr_corrections'
     id = db.Column(db.Integer, primary_key=True)
@@ -95,3 +90,12 @@ class OCRCorrection(db.Model):
     corrected_text = db.Column(db.String(50))
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class Notification(db.Model):
+    __tablename__ = 'notifications'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    message = db.Column(db.String(500))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_read = db.Column(db.Boolean, default=False)
+    action_url = db.Column(db.String(200))
