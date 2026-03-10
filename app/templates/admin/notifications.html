@@ -3,7 +3,7 @@
 <h2>Уведомления</h2>
 <div class="mb-3">
     <span class="badge bg-primary">Непрочитанных: {{ unread_count }}</span>
-    <form action="{{ url_for('admin.mark_all_read') }}" method="post" style="display:inline;">
+    <form action="{{ url_for('admin_ui.mark_all_read') }}" method="post" style="display:inline;">
         <button type="submit" class="btn btn-sm btn-outline-success">Отметить все как прочитанные</button>
     </form>
 </div>
@@ -21,11 +21,11 @@
             </div>
             <div>
                 {% if not notif.is_read %}
-                <form action="{{ url_for('admin.mark_read', notif_id=notif.id) }}" method="post" style="display:inline;">
+                <form action="{{ url_for('admin_ui.mark_read', notif_id=notif.id) }}" method="post" style="display:inline;">
                     <button type="submit" class="btn btn-sm btn-success" title="Отметить прочитанным"><i class="bi bi-check-lg"></i></button>
                 </form>
                 {% endif %}
-                <form action="{{ url_for('admin.delete_notification', notif_id=notif.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Удалить уведомление?')">
+                <form action="{{ url_for('admin_ui.delete_notification', notif_id=notif.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Удалить уведомление?')">
                     <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
                 </form>
             </div>
@@ -41,17 +41,17 @@
 <nav class="mt-3">
     <ul class="pagination justify-content-center">
         {% if notifications.has_prev %}
-        <li class="page-item"><a class="page-link" href="{{ url_for('admin.notifications', page=notifications.prev_num) }}">Назад</a></li>
+        <li class="page-item"><a class="page-link" href="{{ url_for('admin_ui.notifications', page=notifications.prev_num) }}">Назад</a></li>
         {% endif %}
         {% for page in notifications.iter_pages() %}
             {% if page %}
-                <li class="page-item {% if page == notifications.page %}active{% endif %}"><a class="page-link" href="{{ url_for('admin.notifications', page=page) }}">{{ page }}</a></li>
+                <li class="page-item {% if page == notifications.page %}active{% endif %}"><a class="page-link" href="{{ url_for('admin_ui.notifications', page=page) }}">{{ page }}</a></li>
             {% else %}
                 <li class="page-item disabled"><span class="page-link">…</span></li>
             {% endif %}
         {% endfor %}
         {% if notifications.has_next %}
-        <li class="page-item"><a class="page-link" href="{{ url_for('admin.notifications', page=notifications.next_num) }}">Вперёд</a></li>
+        <li class="page-item"><a class="page-link" href="{{ url_for('admin_ui.notifications', page=notifications.next_num) }}">Вперёд</a></li>
         {% endif %}
     </ul>
 </nav>

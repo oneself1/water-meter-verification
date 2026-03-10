@@ -8,12 +8,14 @@ Celery
 redis
 eventlet
 openpyxl
-easyocr
+requests
 opencv-python
+numpy
 psycopg2-binary
 python-dotenv
 pytesseract
 flower
-requests
+tenacity
 pytest
 pytest-flask
+Flask-admin

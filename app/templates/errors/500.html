@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center">
+    <h1 class="display-1">500</h1>
+    <p class="lead">Внутренняя ошибка сервера</p>
+    <p>Что-то пошло не так. Наши специалисты уже уведомлены.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">На главную</a>
+</div>
+{% endblock %}

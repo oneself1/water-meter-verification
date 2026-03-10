@@ -17,20 +17,20 @@
     </div>
     <div class="mb-3">
         <label for="dn" class="form-label">Диаметр условного прохода (DN)</label>
-        <input type="number" class="form-control" id="dn" name="dn" required>
+        <input type="number" class="form-control" id="dn" name="dn" required min="1">
     </div>
     <div class="row">
         <div class="col-md-4 mb-3">
             <label for="qmin" class="form-label">Qmin (м³/ч)</label>
-            <input type="number" step="0.001" class="form-control" id="qmin" name="qmin" required>
+            <input type="number" step="0.001" class="form-control" id="qmin" name="qmin" required min="0">
         </div>
         <div class="col-md-4 mb-3">
             <label for="qt" class="form-label">Qt (м³/ч)</label>
-            <input type="number" step="0.001" class="form-control" id="qt" name="qt" required>
+            <input type="number" step="0.001" class="form-control" id="qt" name="qt" required min="0">
         </div>
         <div class="col-md-4 mb-3">
             <label for="qmax" class="form-label">Qmax (м³/ч)</label>
-            <input type="number" step="0.001" class="form-control" id="qmax" name="qmax" required>
+            <input type="number" step="0.001" class="form-control" id="qmax" name="qmax" required min="0">
         </div>
     </div>
     <div class="mb-3">
@@ -40,11 +40,11 @@
     <div class="row">
         <div class="col-md-6 mb-3">
             <label for="allowable_error_low" class="form-label">Допустимая погрешность для малых расходов (%)</label>
-            <input type="number" step="0.1" class="form-control" id="allowable_error_low" name="allowable_error_low" required>
+            <input type="number" step="0.1" class="form-control" id="allowable_error_low" name="allowable_error_low" required min="0">
         </div>
         <div class="col-md-6 mb-3">
             <label for="allowable_error_high" class="form-label">Допустимая погрешность для номинальных расходов (%)</label>
-            <input type="number" step="0.1" class="form-control" id="allowable_error_high" name="allowable_error_high" required>
+            <input type="number" step="0.1" class="form-control" id="allowable_error_high" name="allowable_error_high" required min="0">
         </div>
     </div>
     <button type="submit" class="btn btn-primary">Создать</button>

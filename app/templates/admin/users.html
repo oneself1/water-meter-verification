@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Управление пользователями</h2>
-<a href="{{ url_for('admin.user_create') }}" class="btn btn-primary mb-3">
+<a href="{{ url_for('admin_ui.user_create') }}" class="btn btn-primary mb-3">
     <i class="bi bi-person-plus"></i> Создать пользователя
 </a>
 <table class="table table-striped">
@@ -30,15 +30,23 @@
                 {% endif %}
             </td>
             <td>
-                <form action="{{ url_for('admin.user_reset_password', user_id=user.id) }}" method="post" style="display:inline;">
+                <a href="{{ url_for('admin_ui.user_edit', user_id=user.id) }}" class="btn btn-sm btn-primary" title="Редактировать">
+                    <i class="bi bi-pencil"></i>
+                </a>
+                <form action="{{ url_for('admin_ui.user_reset_password', user_id=user.id) }}" method="post" style="display:inline;">
                     <button type="submit" class="btn btn-sm btn-warning" title="Сбросить пароль" onclick="return confirm('Сбросить пароль пользователя {{ user.full_name }}?')">
                         <i class="bi bi-key"></i>
                     </button>
                 </form>
                 {% if user.id != current_user.id %}
-                <form action="{{ url_for('admin.user_toggle_active', user_id=user.id) }}" method="post" style="display:inline;">
+                <form action="{{ url_for('admin_ui.user_toggle_active', user_id=user.id) }}" method="post" style="display:inline;">
                     <button type="submit" class="btn btn-sm btn-{% if user.is_active %}danger{% else %}success{% endif %}" title="{% if user.is_active %}Деактивировать{% else %}Активировать{% endif %}" onclick="return confirm('{% if user.is_active %}Деактивировать{% else %}Активировать{% endif %} пользователя {{ user.full_name }}?')">
                         <i class="bi {% if user.is_active %}bi-pause-circle{% else %}bi-play-circle{% endif %}"></i>
+                    </button>
+                </form>
+                <form action="{{ url_for('admin_ui.user_delete', user_id=user.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Вы уверены, что хотите полностью удалить пользователя {{ user.full_name }}? Это действие необратимо.')">
+                    <button type="submit" class="btn btn-sm btn-danger" title="Удалить">
+                        <i class="bi bi-trash"></i>
                     </button>
                 </form>
                 {% endif %}

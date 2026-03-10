@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Редактирование пользователя</h2>
+<form method="post">
+    <div class="mb-3">
+        <label for="badge" class="form-label">Табельный номер</label>
+        <input type="text" class="form-control" id="badge" value="{{ user.badge_number }}" disabled readonly>
+        <small class="text-muted">Табельный номер нельзя изменить</small>
+    </div>
+    <div class="mb-3">
+        <label for="full_name" class="form-label">ФИО</label>
+        <input type="text" class="form-control" id="full_name" name="full_name" value="{{ user.full_name }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="role" class="form-label">Роль</label>
+        <select class="form-select" id="role" name="role" required>
+            <option value="basic" {% if user.role == 'basic' %}selected{% endif %}>Базовый метролог</option>
+            <option value="advanced" {% if user.role == 'advanced' %}selected{% endif %}>Ведущий метролог</option>
+            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Администратор</option>
+        </select>
+    </div>
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="is_active" name="is_active" {% if user.is_active %}checked{% endif %}>
+        <label class="form-check-label" for="is_active">Активен</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a href="{{ url_for('admin_ui.users_list') }}" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}

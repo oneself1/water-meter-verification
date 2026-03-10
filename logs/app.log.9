@@ -1,0 +1,103 @@
+2026-03-10 08:56:12,082 ERROR: 500 error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application. [in /app/app/__init__.py:41]
+Traceback (most recent call last):
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 89, in inner
+    return self._run_view(current_app.ensure_sync(f), *args, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 435, in _run_view
+    return fn(self, *args, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/model/base.py", line 2274, in index_view
+    return self.render(
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 371, in render
+    return render_template(template, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
+    return _render(app, template, context)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
+    rv = template.render(context)
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/model/list.html", line 6, in top-level template code
+    {% import 'admin/model/row_actions.html' as row_actions with context %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/master.html", line 1, in top-level template code
+    {% extends admin_base_template %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 14, in top-level template code
+    {% block head_css %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 15, in block 'head_css'
+    <link href="{{ admin_static.url(filename='bootstrap/bootstrap4/swatch/{swatch}/bootstrap.min.css'.format(swatch=theme.swatch), v='4.2.1') }}"
+  File "/root/.local/lib/python3.10/site-packages/jinja2/runtime.py", line 784, in _invoke
+    rv = self._func(*arguments)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/static.html", line 2, in template
+    {{ get_url('{admin_endpoint}.static'.format(admin_endpoint=admin_view.admin.endpoint), *varargs, **kwargs) }}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 459, in get_url
+    return url_for(endpoint, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask/helpers.py", line 239, in url_for
+    return current_app.url_for(
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1121, in url_for
+    return self.handle_url_build_error(error, endpoint, values)
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1110, in url_for
+    rv = url_adapter.build(  # type: ignore[union-attr]
+  File "/root/.local/lib/python3.10/site-packages/werkzeug/routing/map.py", line 901, in build
+    raise BuildError(endpoint, values, method, self)
+werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'admin_panel.static' with values ['filename', 'v']. Did you mean 'admin.static' instead?
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 809, in handle_user_exception
+    return self.ensure_sync(handler)(e)  # type: ignore[no-any-return]
+  File "/app/app/__init__.py", line 53, in unhandled_exception
+    return render_template('errors/500.html'), 500
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
+    return _render(app, template, context)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
+    rv = template.render(context)
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "/app/app/templates/errors/500.html", line 1, in top-level template code
+    {% extends "base.html" %}
+  File "/app/app/templates/base.html", line 72, in top-level template code
+    <a class="nav-link {% if request.endpoint == 'admin_panel.index' %}active{% endif %}" href="{{ url_for('admin_panel.index') }}">
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1121, in url_for
+    return self.handle_url_build_error(error, endpoint, values)
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1110, in url_for
+    rv = url_adapter.build(  # type: ignore[union-attr]
+  File "/root/.local/lib/python3.10/site-packages/werkzeug/routing/map.py", line 901, in build
+    raise BuildError(endpoint, values, method, self)
+werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'admin_panel.index'. Did you mean 'admin.index' instead?
+2026-03-10 08:56:15,966 ERROR: Unhandled exception: Could not build url for endpoint 'admin_panel.index'. Did you mean 'admin.index' instead? [in /app/app/__init__.py:51]
+Traceback (most recent call last):
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "/app/app/routes/main.py", line 29, in index
+    return render_template('index.html', last_verification=last_verif, stats=stats)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
+    return _render(app, template, context)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
+    rv = template.render(context)
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "/app/app/templates/index.html", line 1, in top-level template code
+    {% extends "base.html" %}
+  File "/app/app/templates/base.html", line 72, in top-level template code
+    <a class="nav-link {% if request.endpoint == 'admin_panel.index' %}active{% endif %}" href="{{ url_for('admin_panel.index') }}">
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1121, in url_for
+    return self.handle_url_build_error(error, endpoint, values)
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1110, in url_for
+    rv = url_adapter.build(  # type: ignore[union-attr]
+  File "/root/.local/lib/python3.10/site-packages/werkzeug/routing/map.py", line 901, in build
+    raise BuildError(endpoint, values, method, self)
+werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'admin_panel.index'. Did you mean 'admin.index' instead?

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Управление старыми файлами</h2>
+<div class="mb-3">
+    <form action="{{ url_for('admin_ui.archive_all') }}" method="post" style="display:inline;">
+        <button type="submit" class="btn btn-warning" onclick="return confirm('Архивировать все файлы?')">Архивировать все</button>
+    </form>
+    <form action="{{ url_for('admin_ui.delete_all') }}" method="post" style="display:inline;">
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Удалить все файлы безвозвратно?')">Удалить все</button>
+    </form>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Файл</th>
+            <th>Размер (КБ)</th>
+            <th>Дата изменения</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for file in files.items %}
+        <tr>
+            <td>{{ file.id }}</td>
+            <td>{{ file.file_path.split('/')[-1] }}</td>
+            <td>{{ (file.file_size / 1024)|round(1) }}</td>
+            <td>{{ file.modified_date.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>
+                {% if file.is_archived %}
+                    <span class="badge bg-success">Архивирован</span>
+                {% elif file.is_deleted %}
+                    <span class="badge bg-secondary">Удалён</span>
+                {% else %}
+                    <span class="badge bg-warning">Ожидает</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if not file.is_archived and not file.is_deleted %}
+                <form action="{{ url_for('admin_ui.archive_file', file_id=file.id) }}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-warning" title="Архивировать"><i class="bi bi-archive"></i></button>
+                </form>
+                <form action="{{ url_for('admin_ui.delete_file', file_id=file.id) }}" method="post" style="display:inline;" onclick="return confirm('Удалить файл?')">
+                    <button type="submit" class="btn btn-sm btn-danger" title="Удалить"><i class="bi bi-trash"></i></button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center">Нет старых файлов</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Пагинация -->
+{% if files.pages > 1 %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if files.has_prev %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('admin_ui.old_files', page=files.prev_num) }}">Назад</a></li>
+        {% endif %}
+        {% for page in files.iter_pages() %}
+            {% if page %}
+                <li class="page-item {% if page == files.page %}active{% endif %}"><a class="page-link" href="{{ url_for('admin_ui.old_files', page=page) }}">{{ page }}</a></li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+        {% if files.has_next %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('admin_ui.old_files', page=files.next_num) }}">Вперёд</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

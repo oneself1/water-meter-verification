@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Создание нового пользователя</h2>
+<h2>Создание пользователя</h2>
 <form method="post">
     <div class="mb-3">
         <label for="badge" class="form-label">Табельный номер</label>
@@ -13,6 +13,7 @@
     <div class="mb-3">
         <label for="role" class="form-label">Роль</label>
         <select class="form-select" id="role" name="role" required>
+            <option value="">Выберите роль</option>
             <option value="basic">Базовый метролог</option>
             <option value="advanced">Ведущий метролог</option>
             <option value="admin">Администратор</option>

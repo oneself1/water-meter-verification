@@ -1,0 +1,112 @@
+2026-03-10 09:21:23,592 ERROR: Unhandled exception: 'db_stats' is undefined [in /app/app/__init__.py:51]
+Traceback (most recent call last):
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 89, in inner
+    return self._run_view(current_app.ensure_sync(f), *args, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 435, in _run_view
+    return fn(self, *args, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 529, in index
+    return self.render(self._template)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 371, in render
+    return render_template(template, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
+    return _render(app, template, context)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
+    rv = template.render(context)
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "/app/app/templates/admin/index.html", line 1, in top-level template code
+    {% extends 'admin/master.html' %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/master.html", line 1, in top-level template code
+    {% extends admin_base_template %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 34, in top-level template code
+    {% block page_body %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 70, in block 'page_body'
+    {% block body %}{% endblock %}
+  File "/app/app/templates/admin/index.html", line 6, in block 'body'
+    {% if db_stats.error %}
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 490, in getattr
+    return getattr(obj, attribute)
+jinja2.exceptions.UndefinedError: 'db_stats' is undefined
+2026-03-10 09:21:23,865 ERROR: Unhandled exception: 'db_stats' is undefined [in /app/app/__init__.py:51]
+Traceback (most recent call last):
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 89, in inner
+    return self._run_view(current_app.ensure_sync(f), *args, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 435, in _run_view
+    return fn(self, *args, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 529, in index
+    return self.render(self._template)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 371, in render
+    return render_template(template, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
+    return _render(app, template, context)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
+    rv = template.render(context)
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "/app/app/templates/admin/index.html", line 1, in top-level template code
+    {% extends 'admin/master.html' %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/master.html", line 1, in top-level template code
+    {% extends admin_base_template %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 34, in top-level template code
+    {% block page_body %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 70, in block 'page_body'
+    {% block body %}{% endblock %}
+  File "/app/app/templates/admin/index.html", line 6, in block 'body'
+    {% if db_stats.error %}
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 490, in getattr
+    return getattr(obj, attribute)
+jinja2.exceptions.UndefinedError: 'db_stats' is undefined
+2026-03-10 09:21:28,947 ERROR: Unhandled exception: 'db_stats' is undefined [in /app/app/__init__.py:51]
+Traceback (most recent call last):
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 89, in inner
+    return self._run_view(current_app.ensure_sync(f), *args, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 435, in _run_view
+    return fn(self, *args, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 529, in index
+    return self.render(self._template)
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 371, in render
+    return render_template(template, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
+    return _render(app, template, context)
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
+    rv = template.render(context)
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "/app/app/templates/admin/index.html", line 1, in top-level template code
+    {% extends 'admin/master.html' %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/master.html", line 1, in top-level template code
+    {% extends admin_base_template %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 34, in top-level template code
+    {% block page_body %}
+  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 70, in block 'page_body'
+    {% block body %}{% endblock %}
+  File "/app/app/templates/admin/index.html", line 6, in block 'body'
+    {% if db_stats.error %}
+  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 490, in getattr
+    return getattr(obj, attribute)
+jinja2.exceptions.UndefinedError: 'db_stats' is undefined
+2026-03-10 09:23:15,270 INFO: App started [in /app/app/__init__.py:30]
+2026-03-10 09:23:15,841 INFO: App started [in /app/app/__init__.py:30]
+2026-03-10 09:25:36,752 INFO: App started [in /app/app/__init__.py:30]
+2026-03-10 09:27:49,696 INFO: App started [in /app/app/__init__.py:30]
+2026-03-10 09:28:34,451 INFO: App started [in /app/app/__init__.py:30]
+2026-03-10 09:28:35,250 INFO: App started [in /app/app/__init__.py:30]
+2026-03-10 09:28:35,665 ERROR: 404 error: 404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. [in /app/app/__init__.py:35]

@@ -18,7 +18,7 @@
             <select class="form-select" id="profileSelect" name="profile_id" required>
                 <option value="">Сначала выберите модель</option>
             </select>
-            {% if current_user.is_advanced() or current_user.is_admin() %}
+            {% if current_user.is_authenticated and (current_user.is_admin() or current_user.is_advanced()) %}
                 <button type="button" class="btn btn-outline-success ms-2" id="quickCreateBtn">+</button>
             {% endif %}
         </div>
@@ -31,19 +31,17 @@
 
     <div class="mb-3">
         <label for="lastCheckDate" class="form-label">Дата последней поверки (опционально)</label>
-        <input type="date" class="form-control" id="lastCheckDate" name="last_check_date">
+        <input type="date" class="form-control" id="lastCheckDate" name="last_check_date" value="{{ today }}">
     </div>
 
     <button type="submit" class="btn btn-primary">Начать поверку</button>
     <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Отмена</a>
 </form>
 
-<!-- Модальное окно для быстрого создания профиля (оставляем без изменений) -->
-{% if current_user.is_advanced() or current_user.is_admin() %}
+<!-- Модальное окно для быстрого создания профиля (если нужно) -->
+{% if current_user.is_authenticated and (current_user.is_admin() or current_user.is_advanced()) %}
 <div class="modal fade" id="quickCreateModal" tabindex="-1" aria-labelledby="quickCreateModalLabel" aria-hidden="true">
-    <div class="modal-content">
-        <!-- содержимое модалки такое же, как ранее -->
-    </div>
+    <!-- содержимое модального окна (без изменений) -->
 </div>
 {% endif %}
 {% endblock %}
@@ -55,7 +53,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const profileSelect = document.getElementById('profileSelect');
 
     if (!modelSelect) {
-        console.error('Элемент modelSelect не найден');
+        console.error('Элемент modelSelect не найден!');
+        return;
+    }
+    if (!profileSelect) {
+        console.error('Элемент profileSelect не найден!');
         return;
     }
 
@@ -70,7 +72,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         profileSelect.innerHTML = '<option value="">Загрузка...</option>';
 
-        fetch('/verification/api/profiles/' + modelId)
+        fetch(`/verification/api/profiles/${modelId}`)
             .then(response => {
                 if (!response.ok) {
                     throw new Error('Ошибка сети: ' + response.status);
@@ -78,12 +80,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 return response.json();
             })
             .then(data => {
-                console.log('Получены данные:', data);
+                console.log('Получены профили:', data);
                 profileSelect.innerHTML = '<option value="">Выберите профиль</option>';
                 data.forEach(p => {
                     const option = document.createElement('option');
                     option.value = p.id;
-                    option.textContent = p.name + ' (DN' + p.dn + ')';
+                    option.textContent = p.name + (p.dn ? ` (DN${p.dn})` : '');
                     profileSelect.appendChild(option);
                 });
             })
@@ -93,7 +95,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
     });
 
-    // Обработчик для быстрого создания профиля (можно оставить как есть)
+    // Обработчик для кнопки быстрого создания профиля (если есть)
     const quickCreateBtn = document.getElementById('quickCreateBtn');
     if (quickCreateBtn) {
         quickCreateBtn.addEventListener('click', function() {
@@ -102,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 alert('Сначала выберите модель');
                 return;
             }
-            // Здесь логика открытия модалки
+            // Здесь логика открытия модального окна (если нужно)
         });
     }
 });

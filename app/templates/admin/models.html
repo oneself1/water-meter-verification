@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Управление моделями приборов</h2>
-<a href="{{ url_for('admin.model_create') }}" class="btn btn-primary mb-3">Создать модель</a>
+<a href="{{ url_for('admin_ui.model_create') }}" class="btn btn-primary mb-3">Создать модель</a>
 <table class="table table-striped">
     <thead>
         <tr>
@@ -24,8 +24,8 @@
                 {% endif %}
             </td>
             <td>
-                <a href="{{ url_for('admin.model_edit', model_id=model.id) }}" class="btn btn-sm btn-primary">Редактировать</a>
-                <form action="{{ url_for('admin.model_toggle_active', model_id=model.id) }}" method="post" style="display:inline;">
+                <a href="{{ url_for('admin_ui.model_edit', model_id=model.id) }}" class="btn btn-sm btn-primary">Редактировать</a>
+                <form action="{{ url_for('admin_ui.model_toggle_active', model_id=model.id) }}" method="post" style="display:inline;">
                     <button type="submit" class="btn btn-sm btn-{% if model.is_active %}warning{% else %}success{% endif %}" onclick="return confirm('{% if model.is_active %}Деактивировать{% else %}Активировать{% endif %} модель {{ model.name }}?')">
                         {% if model.is_active %}Деактивировать{% else %}Активировать{% endif %}
                     </button>

@@ -22,18 +22,27 @@ def view_profile(profile_id):
 @advanced_required
 def create_profile():
     if request.method == 'POST':
-        meter_model_id = request.form.get('meter_model_id')
-        profile_name = request.form.get('profile_name')
-        dn = request.form.get('dn')
-        qmin = request.form.get('qmin')
-        qt = request.form.get('qt')
-        qmax = request.form.get('qmax')
-        impulse_coefficient = request.form.get('impulse_coefficient') or None
-        allowable_error_low = request.form.get('allowable_error_low')
-        allowable_error_high = request.form.get('allowable_error_high')
+        try:
+            meter_model_id = int(request.form.get('meter_model_id'))
+            profile_name = request.form.get('profile_name').strip()
+            dn = int(request.form.get('dn'))
+            qmin = float(request.form.get('qmin'))
+            qt = float(request.form.get('qt'))
+            qmax = float(request.form.get('qmax'))
+            impulse_coefficient = request.form.get('impulse_coefficient')
+            impulse = float(impulse_coefficient) if impulse_coefficient else None
+            allowable_error_low = float(request.form.get('allowable_error_low'))
+            allowable_error_high = float(request.form.get('allowable_error_high'))
+        except (TypeError, ValueError):
+            flash('Неверный формат данных', 'danger')
+            return redirect(url_for('profiles.create_profile'))
 
-        if not all([meter_model_id, profile_name, dn, qmin, qt, qmax, allowable_error_low, allowable_error_high]):
-            flash('Все поля, кроме импульсного коэффициента, обязательны', 'danger')
+        # Валидация значений
+        if qmin <= 0 or qt <= 0 or qmax <= 0 or allowable_error_low <= 0 or allowable_error_high <= 0:
+            flash('Значения должны быть положительными', 'danger')
+            return redirect(url_for('profiles.create_profile'))
+        if not (qmin <= qt <= qmax):
+            flash('Некорректное соотношение расходов: должно быть Qmin ≤ Qt ≤ Qmax', 'danger')
             return redirect(url_for('profiles.create_profile'))
 
         model = MeterModel.query.get(meter_model_id)
@@ -45,12 +54,12 @@ def create_profile():
             meter_model_id=meter_model_id,
             profile_name=profile_name,
             dn=dn,
-            qmin=float(qmin),
-            qt=float(qt),
-            qmax=float(qmax),
-            impulse_coefficient=float(impulse_coefficient) if impulse_coefficient else None,
-            allowable_error_low=float(allowable_error_low),
-            allowable_error_high=float(allowable_error_high),
+            qmin=qmin,
+            qt=qt,
+            qmax=qmax,
+            impulse_coefficient=impulse,
+            allowable_error_low=allowable_error_low,
+            allowable_error_high=allowable_error_high,
             is_active=True,
             created_by=current_user.id
         )
@@ -70,15 +79,28 @@ def edit_profile(profile_id):
         abort(403)
 
     if request.method == 'POST':
-        profile.profile_name = request.form.get('profile_name')
-        profile.dn = request.form.get('dn')
-        profile.qmin = float(request.form.get('qmin'))
-        profile.qt = float(request.form.get('qt'))
-        profile.qmax = float(request.form.get('qmax'))
-        impulse = request.form.get('impulse_coefficient')
-        profile.impulse_coefficient = float(impulse) if impulse else None
-        profile.allowable_error_low = float(request.form.get('allowable_error_low'))
-        profile.allowable_error_high = float(request.form.get('allowable_error_high'))
+        try:
+            profile.profile_name = request.form.get('profile_name').strip()
+            profile.dn = int(request.form.get('dn'))
+            profile.qmin = float(request.form.get('qmin'))
+            profile.qt = float(request.form.get('qt'))
+            profile.qmax = float(request.form.get('qmax'))
+            impulse = request.form.get('impulse_coefficient')
+            profile.impulse_coefficient = float(impulse) if impulse else None
+            profile.allowable_error_low = float(request.form.get('allowable_error_low'))
+            profile.allowable_error_high = float(request.form.get('allowable_error_high'))
+        except ValueError:
+            flash('Неверный формат данных', 'danger')
+            return redirect(url_for('profiles.edit_profile', profile_id=profile_id))
+
+        # Валидация
+        if profile.qmin <= 0 or profile.qt <= 0 or profile.qmax <= 0 or profile.allowable_error_low <= 0 or profile.allowable_error_high <= 0:
+            flash('Значения должны быть положительными', 'danger')
+            return redirect(url_for('profiles.edit_profile', profile_id=profile_id))
+        if not (profile.qmin <= profile.qt <= profile.qmax):
+            flash('Некорректное соотношение расходов', 'danger')
+            return redirect(url_for('profiles.edit_profile', profile_id=profile_id))
+
         db.session.commit()
         flash('Профиль обновлён', 'success')
         return redirect(url_for('profiles.list_profiles'))

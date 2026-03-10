@@ -38,7 +38,7 @@ class MeterProfile(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     meter_model_id = db.Column(db.Integer, db.ForeignKey('meter_models.id'))
     profile_name = db.Column(db.String(100), nullable=False)
-    dn = db.Column(db.Integer)  # диаметр условного прохода
+    dn = db.Column(db.Integer)
     qmin = db.Column(db.Float)
     qt = db.Column(db.Float)
     qmax = db.Column(db.Float)
@@ -68,8 +68,8 @@ class Verification(db.Model):
     photo_end = db.Column(db.String(200))
     act_file_path = db.Column(db.String(200))
     status = db.Column(db.String(20), default='in_progress')
-    comment = db.Column(db.Text, nullable=True)  # комментарий к поверке
-    extra_data = db.Column(db.JSON)  # может хранить список дополнительных фото и другие данные
+    comment = db.Column(db.Text, nullable=True)
+    extra_data = db.Column(db.JSON)
 
     user = db.relationship('User')
     meter_profile = db.relationship('MeterProfile')
@@ -99,3 +99,14 @@ class Notification(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_read = db.Column(db.Boolean, default=False)
     action_url = db.Column(db.String(200))
+
+class OldFile(db.Model):
+    __tablename__ = 'old_files'
+    id = db.Column(db.Integer, primary_key=True)
+    file_path = db.Column(db.String(500), unique=True)
+    file_size = db.Column(db.Integer)
+    modified_date = db.Column(db.DateTime)
+    is_archived = db.Column(db.Boolean, default=False)
+    is_deleted = db.Column(db.Boolean, default=False)
+    notification_id = db.Column(db.Integer, db.ForeignKey('notifications.id'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)

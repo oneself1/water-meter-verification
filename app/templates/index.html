@@ -43,4 +43,87 @@
         </div>
     </div>
 </div>
+
+<!-- Статистика -->
+{% if stats %}
+<hr>
+<h3>Статистика</h3>
+<div class="row row-cols-1 row-cols-md-3 g-4 mb-4">
+    <div class="col">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Всего поверок</h5>
+                <p class="card-text display-6">{{ stats.total_verifications }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Годных</h5>
+                <p class="card-text display-6">{{ stats.passed }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h5 class="card-title">Негодных</h5>
+                <p class="card-text display-6">{{ stats.failed }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">За последний месяц</h5>
+                <p class="card-text">Всего: <strong>{{ stats.month_verifications }}</strong></p>
+                <p class="card-text">Годных: <strong>{{ stats.month_passed }}</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if current_user.is_authenticated and current_user.is_admin() %}
+<hr>
+<h3>Глобальная статистика</h3>
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    <div class="col">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">Всего поверок</h5>
+                <p class="card-text display-6">{{ stats.admin_total }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">Пользователей</h5>
+                <p class="card-text display-6">{{ stats.admin_users }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">Моделей</h5>
+                <p class="card-text display-6">{{ stats.admin_models }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">Профилей</h5>
+                <p class="card-text display-6">{{ stats.admin_profiles }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endif %}
 {% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Профиль пользователя</h2>
+<table class="table table-bordered">
+    <tr>
+        <th style="width: 200px;">Табельный номер</th>
+        <td>{{ user.badge_number }}</td>
+    </tr>
+    <tr>
+        <th>ФИО</th>
+        <td>{{ user.full_name }}</td>
+    </tr>
+    <tr>
+        <th>Роль</th>
+        <td>{{ user.role }}</td>
+    </tr>
+    <tr>
+        <th>Дата регистрации</th>
+        <td>{{ user.password_created_at.strftime('%d.%m.%Y %H:%M') if user.password_created_at else '—' }}</td>
+    </tr>
+    <tr>
+        <th>Статус</th>
+        <td>
+            {% if user.is_active %}
+                <span class="badge bg-success">Активен</span>
+            {% else %}
+                <span class="badge bg-danger">Деактивирован</span>
+            {% endif %}
+        </td>
+    </tr>
+    <tr>
+        <th>Количество поверок</th>
+        <td>{{ user.verifications|length }}</td>
+    </tr>
+</table>
+{% endblock %}

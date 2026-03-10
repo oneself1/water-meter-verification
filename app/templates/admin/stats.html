@@ -1,0 +1,45 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<div class="container">
+    <h2>Статистика базы данных</h2>
+    {% if db_stats.error %}
+        <div class="alert alert-danger">Ошибка при сборе статистики: {{ db_stats.error }}</div>
+    {% else %}
+        <table class="table table-bordered" style="max-width: 500px;">
+            <tr>
+                <th>Тип БД</th>
+                <td>{{ db_stats.db_type }}</td>
+            </tr>
+            <tr>
+                <th>Размер БД</th>
+                <td>{% if db_stats.db_size %}{{ db_stats.db_size|round(2) }} МБ{% else %}Не определено{% endif %}</td>
+            </tr>
+            <tr>
+                <th>Время простого запроса</th>
+                <td>{{ db_stats.query_time|round(2) }} мс</td>
+            </tr>
+        </table>
+
+        <h3 class="mt-4">Статистика по таблицам</h3>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Таблица</th>
+                    <th>Количество записей</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for table, count in db_stats.table_stats.items() %}
+                <tr>
+                    <td>{{ table }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    <hr>
+    <p><a href="{{ url_for('admin.index') }}">Вернуться к списку разделов</a></p>
+</div>
+{% endblock %}

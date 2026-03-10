@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center">
+    <h1 class="display-1">403</h1>
+    <p class="lead">Доступ запрещён</p>
+    <p>У вас недостаточно прав для просмотра этой страницы.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">На главную</a>
+</div>
+{% endblock %}

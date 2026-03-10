@@ -39,6 +39,11 @@
                             <span class="nav-link">{{ current_user.full_name }} ({{ current_user.role }})</span>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'profile.index' %}active{% endif %}" href="{{ url_for('profile.index') }}">
+                                <i class="bi bi-person-circle"></i> Профиль
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {% if request.endpoint == 'auth.logout' %}active{% endif %}" href="{{ url_for('auth.logout') }}">
                                 <i class="bi bi-box-arrow-right"></i> Выход
                             </a>
@@ -46,21 +51,26 @@
                         <!-- Админские ссылки -->
                         {% if current_user.role == 'admin' %}
                             <li class="nav-item">
-                                <a class="nav-link {% if request.endpoint == 'admin.users_list' %}active{% endif %}" href="{{ url_for('admin.users_list') }}">
+                                <a class="nav-link {% if request.endpoint == 'admin_ui.users_list' %}active{% endif %}" href="{{ url_for('admin_ui.users_list') }}">
                                     <i class="bi bi-people"></i> Пользователи
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link {% if request.endpoint == 'admin.models_list' %}active{% endif %}" href="{{ url_for('admin.models_list') }}">
+                                <a class="nav-link {% if request.endpoint == 'admin_ui.models_list' %}active{% endif %}" href="{{ url_for('admin_ui.models_list') }}">
                                     <i class="bi bi-grid-3x3-gap-fill"></i> Модели
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link {% if request.endpoint == 'admin.notifications' %}active{% endif %}" href="{{ url_for('admin.notifications') }}">
+                                <a class="nav-link {% if request.endpoint == 'admin_ui.notifications' %}active{% endif %}" href="{{ url_for('admin_ui.notifications') }}">
                                     <i class="bi bi-bell"></i> Уведомления
                                     {% if unread_count %}
                                     <span class="badge bg-danger">{{ unread_count }}</span>
                                     {% endif %}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.endpoint == 'admin_stats.index' %}active{% endif %}" href="{{ url_for('admin_stats.index') }}">
+                                    <i class="bi bi-bar-chart"></i> Статистика БД
                                 </a>
                             </li>
                         {% endif %}
