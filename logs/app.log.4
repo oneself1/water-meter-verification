@@ -1,112 +1,154 @@
-2026-03-10 09:21:23,592 ERROR: Unhandled exception: 'db_stats' is undefined [in /app/app/__init__.py:51]
+2026-05-27 14:01:27,367 ERROR: 500 error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application. [in /app/app/__init__.py:41]
+Traceback (most recent call last):
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "users" does not exist
+LINE 2: FROM users 
+             ^
+
+
+The above exception was the direct cause of the following exception:
+
 Traceback (most recent call last):
   File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
     rv = self.dispatch_request()
   File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 89, in inner
-    return self._run_view(current_app.ensure_sync(f), *args, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 435, in _run_view
-    return fn(self, *args, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 529, in index
-    return self.render(self._template)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 371, in render
-    return render_template(template, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
-    return _render(app, template, context)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
-    rv = template.render(context)
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
-    self.environment.handle_exception()
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
-    raise rewrite_traceback_stack(source=source)
-  File "/app/app/templates/admin/index.html", line 1, in top-level template code
-    {% extends 'admin/master.html' %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/master.html", line 1, in top-level template code
-    {% extends admin_base_template %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 34, in top-level template code
-    {% block page_body %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 70, in block 'page_body'
-    {% block body %}{% endblock %}
-  File "/app/app/templates/admin/index.html", line 6, in block 'body'
-    {% if db_stats.error %}
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 490, in getattr
-    return getattr(obj, attribute)
-jinja2.exceptions.UndefinedError: 'db_stats' is undefined
-2026-03-10 09:21:23,865 ERROR: Unhandled exception: 'db_stats' is undefined [in /app/app/__init__.py:51]
+  File "/app/app/routes/main.py", line 13, in index
+    if current_user.is_authenticated:
+  File "/root/.local/lib/python3.10/site-packages/werkzeug/local.py", line 318, in __get__
+    obj = instance._get_current_object()
+  File "/root/.local/lib/python3.10/site-packages/werkzeug/local.py", line 526, in _get_current_object
+    return get_name(local())
+  File "/root/.local/lib/python3.10/site-packages/flask_login/utils.py", line 25, in <lambda>
+    current_user = LocalProxy(lambda: _get_user())
+  File "/root/.local/lib/python3.10/site-packages/flask_login/utils.py", line 370, in _get_user
+    current_app.login_manager._load_user()
+  File "/root/.local/lib/python3.10/site-packages/flask_login/login_manager.py", line 364, in _load_user
+    user = self._user_callback(user_id)
+  File "/app/app/__init__.py", line 143, in load_user
+    return User.query.get(int(user_id))
+  File "<string>", line 2, in get
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/util/deprecations.py", line 386, in warned
+    return fn(*args, **kwargs)  # type: ignore[no-any-return]
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/query.py", line 1127, in get
+    return self._get_impl(ident, loading.load_on_pk_identity)
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/query.py", line 1136, in _get_impl
+    return self.session._get_impl(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 3880, in _get_impl
+    return db_load_fn(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/loading.py", line 695, in load_on_pk_identity
+    session.execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 2372, in execute
+    return self._execute_internal(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 2270, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1421, in execute
+    return meth(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1643, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 2365, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "users" does not exist
+LINE 2: FROM users 
+             ^
+
+[SQL: SELECT users.id AS users_id, users.badge_number AS users_badge_number, users.full_name AS users_full_name, users.password_hash AS users_password_hash, users.password_created_at AS users_password_created_at, users.force_password_change AS users_force_password_change, users.role AS users_role, users.is_active AS users_is_active 
+FROM users 
+WHERE users.id = %(pk_1)s]
+[parameters: {'pk_1': 2}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+
+During handling of the above exception, another exception occurred:
+
 Traceback (most recent call last):
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
-    rv = self.dispatch_request()
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
-    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 89, in inner
-    return self._run_view(current_app.ensure_sync(f), *args, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 435, in _run_view
-    return fn(self, *args, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 529, in index
-    return self.render(self._template)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 371, in render
-    return render_template(template, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
-    return _render(app, template, context)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
-    rv = template.render(context)
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
-    self.environment.handle_exception()
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
-    raise rewrite_traceback_stack(source=source)
-  File "/app/app/templates/admin/index.html", line 1, in top-level template code
-    {% extends 'admin/master.html' %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/master.html", line 1, in top-level template code
-    {% extends admin_base_template %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 34, in top-level template code
-    {% block page_body %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 70, in block 'page_body'
-    {% block body %}{% endblock %}
-  File "/app/app/templates/admin/index.html", line 6, in block 'body'
-    {% if db_stats.error %}
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 490, in getattr
-    return getattr(obj, attribute)
-jinja2.exceptions.UndefinedError: 'db_stats' is undefined
-2026-03-10 09:21:28,947 ERROR: Unhandled exception: 'db_stats' is undefined [in /app/app/__init__.py:51]
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "users" does not exist
+LINE 2: FROM users 
+             ^
+
+
+The above exception was the direct cause of the following exception:
+
 Traceback (most recent call last):
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
-    rv = self.dispatch_request()
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
-    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 89, in inner
-    return self._run_view(current_app.ensure_sync(f), *args, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 435, in _run_view
-    return fn(self, *args, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 529, in index
-    return self.render(self._template)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 371, in render
-    return render_template(template, **kwargs)
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 809, in handle_user_exception
+    return self.ensure_sync(handler)(e)  # type: ignore[no-any-return]
+  File "/app/app/__init__.py", line 53, in unhandled_exception
+    return render_template('errors/500.html'), 500
   File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
     return _render(app, template, context)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
-    rv = template.render(context)
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
-    self.environment.handle_exception()
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
-    raise rewrite_traceback_stack(source=source)
-  File "/app/app/templates/admin/index.html", line 1, in top-level template code
-    {% extends 'admin/master.html' %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/master.html", line 1, in top-level template code
-    {% extends admin_base_template %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 34, in top-level template code
-    {% block page_body %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 70, in block 'page_body'
-    {% block body %}{% endblock %}
-  File "/app/app/templates/admin/index.html", line 6, in block 'body'
-    {% if db_stats.error %}
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 490, in getattr
-    return getattr(obj, attribute)
-jinja2.exceptions.UndefinedError: 'db_stats' is undefined
-2026-03-10 09:23:15,270 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:23:15,841 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:25:36,752 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:27:49,696 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:28:34,451 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:28:35,250 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:28:35,665 ERROR: 404 error: 404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. [in /app/app/__init__.py:35]
+  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 128, in _render
+    app.update_template_context(context)
+  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 530, in update_template_context
+    context.update(self.ensure_sync(func)())
+  File "/root/.local/lib/python3.10/site-packages/flask_login/utils.py", line 405, in _user_context_processor
+    return dict(current_user=_get_user())
+  File "/root/.local/lib/python3.10/site-packages/flask_login/utils.py", line 370, in _get_user
+    current_app.login_manager._load_user()
+  File "/root/.local/lib/python3.10/site-packages/flask_login/login_manager.py", line 364, in _load_user
+    user = self._user_callback(user_id)
+  File "/app/app/__init__.py", line 143, in load_user
+    return User.query.get(int(user_id))
+  File "<string>", line 2, in get
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/util/deprecations.py", line 386, in warned
+    return fn(*args, **kwargs)  # type: ignore[no-any-return]
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/query.py", line 1127, in get
+    return self._get_impl(ident, loading.load_on_pk_identity)
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/query.py", line 1136, in _get_impl
+    return self.session._get_impl(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 3880, in _get_impl
+    return db_load_fn(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/loading.py", line 695, in load_on_pk_identity
+    session.execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 2372, in execute
+    return self._execute_internal(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 2270, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1421, in execute
+    return meth(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1643, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 2365, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "users" does not exist
+LINE 2: FROM users 
+             ^
+
+[SQL: SELECT users.id AS users_id, users.badge_number AS users_badge_number, users.full_name AS users_full_name, users.password_hash AS users_password_hash, users.password_created_at AS users_password_created_at, users.force_password_change AS users_force_password_change, users.role AS users_role, users.is_active AS users_is_active 
+FROM users 
+WHERE users.id = %(pk_1)s]
+[parameters: {'pk_1': 2}]
+(Background on this error at: https://sqlalche.me/e/20/f405)

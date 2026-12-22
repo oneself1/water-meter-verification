@@ -85,7 +85,7 @@ services:
       - default
 
   meter-reader:
-    build: D:/meter-reader/flask_meter_reader
+    build: ./meter-reader/flask_meter_reader
     container_name: meter-reader
     volumes:
       - uploads_volume:/app/uploads

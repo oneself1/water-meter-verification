@@ -1,87 +1,82 @@
-2026-03-10 08:56:16,200 ERROR: 500 error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application. [in /app/app/__init__.py:41]
+2026-05-27 14:01:27,324 ERROR: Unhandled exception: (psycopg2.errors.UndefinedTable) relation "users" does not exist
+LINE 2: FROM users 
+             ^
+
+[SQL: SELECT users.id AS users_id, users.badge_number AS users_badge_number, users.full_name AS users_full_name, users.password_hash AS users_password_hash, users.password_created_at AS users_password_created_at, users.force_password_change AS users_force_password_change, users.role AS users_role, users.is_active AS users_is_active 
+FROM users 
+WHERE users.id = %(pk_1)s]
+[parameters: {'pk_1': 2}]
+(Background on this error at: https://sqlalche.me/e/20/f405) [in /app/app/__init__.py:51]
+Traceback (most recent call last):
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "users" does not exist
+LINE 2: FROM users 
+             ^
+
+
+The above exception was the direct cause of the following exception:
+
 Traceback (most recent call last):
   File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
     rv = self.dispatch_request()
   File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
-  File "/app/app/routes/main.py", line 29, in index
-    return render_template('index.html', last_verification=last_verif, stats=stats)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
-    return _render(app, template, context)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
-    rv = template.render(context)
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
-    self.environment.handle_exception()
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
-    raise rewrite_traceback_stack(source=source)
-  File "/app/app/templates/index.html", line 1, in top-level template code
-    {% extends "base.html" %}
-  File "/app/app/templates/base.html", line 72, in top-level template code
-    <a class="nav-link {% if request.endpoint == 'admin_panel.index' %}active{% endif %}" href="{{ url_for('admin_panel.index') }}">
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1121, in url_for
-    return self.handle_url_build_error(error, endpoint, values)
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1110, in url_for
-    rv = url_adapter.build(  # type: ignore[union-attr]
-  File "/root/.local/lib/python3.10/site-packages/werkzeug/routing/map.py", line 901, in build
-    raise BuildError(endpoint, values, method, self)
-werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'admin_panel.index'. Did you mean 'admin.index' instead?
+  File "/app/app/routes/main.py", line 13, in index
+    if current_user.is_authenticated:
+  File "/root/.local/lib/python3.10/site-packages/werkzeug/local.py", line 318, in __get__
+    obj = instance._get_current_object()
+  File "/root/.local/lib/python3.10/site-packages/werkzeug/local.py", line 526, in _get_current_object
+    return get_name(local())
+  File "/root/.local/lib/python3.10/site-packages/flask_login/utils.py", line 25, in <lambda>
+    current_user = LocalProxy(lambda: _get_user())
+  File "/root/.local/lib/python3.10/site-packages/flask_login/utils.py", line 370, in _get_user
+    current_app.login_manager._load_user()
+  File "/root/.local/lib/python3.10/site-packages/flask_login/login_manager.py", line 364, in _load_user
+    user = self._user_callback(user_id)
+  File "/app/app/__init__.py", line 143, in load_user
+    return User.query.get(int(user_id))
+  File "<string>", line 2, in get
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/util/deprecations.py", line 386, in warned
+    return fn(*args, **kwargs)  # type: ignore[no-any-return]
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/query.py", line 1127, in get
+    return self._get_impl(ident, loading.load_on_pk_identity)
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/query.py", line 1136, in _get_impl
+    return self.session._get_impl(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 3880, in _get_impl
+    return db_load_fn(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/loading.py", line 695, in load_on_pk_identity
+    session.execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 2372, in execute
+    return self._execute_internal(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 2270, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1421, in execute
+    return meth(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1643, in _execute_clauseelement
+    ret = self._execute_context(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 2365, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "/root/.local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "users" does not exist
+LINE 2: FROM users 
+             ^
 
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1511, in wsgi_app
-    response = self.full_dispatch_request()
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 919, in full_dispatch_request
-    rv = self.handle_user_exception(e)
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 809, in handle_user_exception
-    return self.ensure_sync(handler)(e)  # type: ignore[no-any-return]
-  File "/app/app/__init__.py", line 53, in unhandled_exception
-    return render_template('errors/500.html'), 500
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
-    return _render(app, template, context)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
-    rv = template.render(context)
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
-    self.environment.handle_exception()
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
-    raise rewrite_traceback_stack(source=source)
-  File "/app/app/templates/errors/500.html", line 1, in top-level template code
-    {% extends "base.html" %}
-  File "/app/app/templates/base.html", line 72, in top-level template code
-    <a class="nav-link {% if request.endpoint == 'admin_panel.index' %}active{% endif %}" href="{{ url_for('admin_panel.index') }}">
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1121, in url_for
-    return self.handle_url_build_error(error, endpoint, values)
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1110, in url_for
-    rv = url_adapter.build(  # type: ignore[union-attr]
-  File "/root/.local/lib/python3.10/site-packages/werkzeug/routing/map.py", line 901, in build
-    raise BuildError(endpoint, values, method, self)
-werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'admin_panel.index'. Did you mean 'admin.index' instead?
-2026-03-10 08:57:54,326 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 08:57:54,915 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 08:57:55,090 ERROR: Unhandled exception: Could not build url for endpoint 'admin_panel.index'. Did you mean 'admin.index' instead? [in /app/app/__init__.py:51]
-Traceback (most recent call last):
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
-    rv = self.dispatch_request()
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
-    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
-  File "/app/app/routes/main.py", line 29, in index
-    return render_template('index.html', last_verification=last_verif, stats=stats)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
-    return _render(app, template, context)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
-    rv = template.render(context)
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
-    self.environment.handle_exception()
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
-    raise rewrite_traceback_stack(source=source)
-  File "/app/app/templates/index.html", line 1, in top-level template code
-    {% extends "base.html" %}
-  File "/app/app/templates/base.html", line 72, in top-level template code
-    <a class="nav-link {% if request.endpoint == 'admin_panel.index' %}active{% endif %}" href="{{ url_for('admin_panel.index') }}">
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1121, in url_for
-    return self.handle_url_build_error(error, endpoint, values)
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1110, in url_for
-    rv = url_adapter.build(  # type: ignore[union-attr]
-  File "/root/.local/lib/python3.10/site-packages/werkzeug/routing/map.py", line 901, in build
-    raise BuildError(endpoint, values, method, self)
-werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'admin_panel.index'. Did you mean 'admin.index' instead?
+[SQL: SELECT users.id AS users_id, users.badge_number AS users_badge_number, users.full_name AS users_full_name, users.password_hash AS users_password_hash, users.password_created_at AS users_password_created_at, users.force_password_change AS users_force_password_change, users.role AS users_role, users.is_active AS users_is_active 
+FROM users 
+WHERE users.id = %(pk_1)s]
+[parameters: {'pk_1': 2}]
+(Background on this error at: https://sqlalche.me/e/20/f405)

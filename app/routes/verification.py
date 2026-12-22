@@ -186,6 +186,11 @@ def upload_photo():
         if file.filename == '' or not allowed_file(file.filename):
             return jsonify({'error': 'Недопустимый формат файла'}), 400
 
+        # Получаем model_id из профиля поверки
+        if verif.meter_profile is None:
+            return jsonify({'error': 'Профиль не выбран'}), 400
+        model_id = verif.meter_profile.meter_model_id
+
         filename = secure_filename(file.filename)
         unique_id = str(uuid.uuid4())
         ext = filename.rsplit('.', 1)[1].lower() if '.' in filename else 'jpg'
@@ -194,7 +199,8 @@ def upload_photo():
         os.makedirs(os.path.dirname(temp_path), exist_ok=True)
         file.save(temp_path)
 
-        task = recognize_image.delay(temp_path)
+        # Передаём model_id в задачу
+        task = recognize_image.delay(temp_path, model_id)
 
         return jsonify({'task_id': task.id, 'temp_filename': temp_filename})
     except Exception as e:

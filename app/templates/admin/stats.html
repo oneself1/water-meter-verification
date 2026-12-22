@@ -17,7 +17,7 @@
             </tr>
             <tr>
                 <th>Время простого запроса</th>
-                <td>{{ db_stats.query_time|round(2) }} мс</td>
+                <td>{{ db_stats.query_time|round(2) }} мс</dd>
             </tr>
         </table>
 
@@ -40,6 +40,6 @@
         </table>
     {% endif %}
     <hr>
-    <p><a href="{{ url_for('admin.index') }}">Вернуться к списку разделов</a></p>
+    <p><a href="{{ url_for('main.index') }}">На главную</a> | <a href="{{ url_for('admin.index') }}">В админку</a></p>
 </div>
 {% endblock %}

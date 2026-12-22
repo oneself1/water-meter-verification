@@ -1,5 +1,6 @@
 import os
 import requests
+import json
 from tasks.celery import celery
 from flask_socketio import SocketIO
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
@@ -10,58 +11,75 @@ socketio = SocketIO(message_queue=redis_url)
 # Адрес meter-reader внутри Docker-сети
 METER_READER_URL = "http://meter-reader:5000/api/json_response"
 
-# Координаты регионов, полученные из regions.json для вашего счётчика
-REGIONS = [
-    [54, 65, 66, 82],
-    [69, 64, 81, 82],
-    [83, 65, 96, 83],
-    [98, 64, 109, 85],
-    [110, 63, 122, 86],
-    [124, 61, 136, 86],
-    [138, 62, 150, 85],
-    [153, 63, 166, 85]
-]
+# Словарь регионов для разных моделей (ваши координаты)
+REGIONS_DB = {
+    1: [
+        [237, 138, 263, 180],
+        [265, 142, 290, 184],
+        [292, 141, 316, 185],
+        [317, 139, 343, 187],
+        [346, 139, 370, 187],
+        [373, 139, 399, 185],
+        [402, 139, 423, 186],
+        [424, 141, 454, 188]
+    ],
+    # можно добавить другие модели
+}
+
+def get_regions(model_id):
+    return REGIONS_DB.get(model_id, [])
 
 @retry(
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=2, max=10),
     retry=retry_if_exception_type((requests.ConnectionError, requests.Timeout))
 )
-def call_meter_reader(image_path):
-    """Вызов API meter-reader с повторными попытками при сетевых ошибках."""
-    with open(image_path, 'rb') as f:
-        files = {'image': f}
-        response = requests.post(METER_READER_URL, files=files, timeout=30)
-        response.raise_for_status()
-        return response.json()
+def call_meter_reader(image_path, regions):
+    payload = {
+        "image_source": image_path,
+        "regions_source": json.dumps(regions),
+        "model_type": "class100-0180"
+    }
+    headers = {'Content-Type': 'application/json'}
+    # Явно передаём data и headers, чтобы гарантировать Content-Type
+    response = requests.post(METER_READER_URL, data=json.dumps(payload), headers=headers, timeout=30)
+    response.raise_for_status()
+    return response.json()
 
 @celery.task(bind=True, soft_time_limit=60, time_limit=70)
-def recognize_image(self, image_path):
-    """
-    Отправляет изображение в meter-reader для распознавания цифр.
-    Возвращает строку из всех распознанных цифр (включая ведущие нули).
-    """
-    print(f"Задача {self.request.id}: отправка в meter-reader. Путь: {image_path}")
-    try:
-        if not os.path.exists(image_path):
-            result = {'error': 'Файл не найден', 'result': None}
+def recognize_image(self, image_path, model_id):
+    print(f"Задача {self.request.id}: реальное распознавание. Путь: {image_path}, модель: {model_id}")
+
+    # Проверяем, существует ли файл
+    if not os.path.exists(image_path):
+        result = {'error': 'Файл не найден', 'result': None}
+    else:
+        regions = get_regions(model_id)
+        if not regions:
+            result = {'error': f'Регионы для модели {model_id} не заданы', 'result': None}
         else:
-            data = call_meter_reader(image_path)
-            if data.get('success'):
-                processed = data.get('processed_readings')
-                if processed and isinstance(processed, list):
-                    reading_str = ''.join(str(digit) for digit in processed)
-                    result = {'result': reading_str, 'error': None}
+            try:
+                data = call_meter_reader(image_path, regions)
+                print(f"Ответ от meter-reader: {data}")
+                if data.get('success'):
+                    processed = data.get('processed_readings')
+                    confs = data.get('confidence_scores')
+                    if processed and isinstance(processed, list) and confs:
+                        if min(confs) < 30:
+                            result = {'error': 'Низкая уверенность распознавания. Введите вручную.', 'result': None}
+                        else:
+                            reading_str = ''.join(str(d) for d in processed)
+                            result = {'result': reading_str, 'error': None}
+                    else:
+                        result = {'error': 'Нет распознанных цифр', 'result': None}
                 else:
-                    result = {'error': 'Нет распознанных цифр', 'result': None}
-            else:
-                result = {'error': data.get('error', 'Неизвестная ошибка'), 'result': None}
-    except requests.RequestException as e:
-        print(f"Ошибка соединения с meter-reader после повторных попыток: {e}")
-        result = {'error': 'Сервис распознавания временно недоступен', 'result': None}
-    except Exception as e:
-        print(f"Неожиданная ошибка: {e}")
-        result = {'error': str(e), 'result': None}
+                    result = {'error': data.get('error', 'Неизвестная ошибка'), 'result': None}
+            except requests.RequestException as e:
+                print(f"Ошибка соединения с meter-reader: {e}")
+                result = {'error': 'Сервис распознавания временно недоступен', 'result': None}
+            except Exception as e:
+                print(f"Неожиданная ошибка: {e}")
+                result = {'error': str(e), 'result': None}
 
     socketio.emit('ocr_result', {
         'task_id': self.request.id,

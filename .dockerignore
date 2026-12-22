@@ -1,7 +1,7 @@
 # Виртуальное окружение
 .venv/
 venv/
-env/
+.env/
 
 # Кеши Python
 __pycache__/

@@ -1,98 +1,44 @@
-2026-03-10 09:36:12,697 ERROR: 500 error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application. [in /app/app/__init__.py:41]
+2026-05-27 14:03:07,173 INFO: App started [in /app/app/__init__.py:30]
+2026-05-27 14:03:07,805 INFO: App started [in /app/app/__init__.py:30]
+2026-05-27 14:05:37,712 INFO: App started [in /app/app/__init__.py:30]
+2026-05-27 14:06:38,447 ERROR: Error in upload_photo: recognize_image() missing 1 required positional argument: 'model_id' [in /app/app/routes/verification.py:201]
 Traceback (most recent call last):
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
-    rv = self.dispatch_request()
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 891, in dispatch_request
-    self.raise_routing_exception(req)
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 500, in raise_routing_exception
-    raise request.routing_exception  # type: ignore[misc]
-  File "/root/.local/lib/python3.10/site-packages/flask/ctx.py", line 362, in match_request
-    result = self.url_adapter.match(return_rule=True)  # type: ignore
-  File "/root/.local/lib/python3.10/site-packages/werkzeug/routing/map.py", line 629, in match
-    raise NotFound() from None
-werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.
-
-During handling of the above exception, another exception occurred:
-
+  File "/app/app/routes/verification.py", line 197, in upload_photo
+    task = recognize_image.delay(temp_path)
+  File "/root/.local/lib/python3.10/site-packages/celery/app/task.py", line 463, in delay
+    return self.apply_async(args, kwargs)
+  File "/root/.local/lib/python3.10/site-packages/celery/app/task.py", line 592, in apply_async
+    check_arguments(*(args or ()), **(kwargs or {}))
+TypeError: recognize_image() missing 1 required positional argument: 'model_id'
+2026-05-27 14:06:56,770 ERROR: Error in upload_photo: recognize_image() missing 1 required positional argument: 'model_id' [in /app/app/routes/verification.py:201]
 Traceback (most recent call last):
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1511, in wsgi_app
-    response = self.full_dispatch_request()
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 919, in full_dispatch_request
-    rv = self.handle_user_exception(e)
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 802, in handle_user_exception
-    return self.handle_http_exception(e)
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 777, in handle_http_exception
-    return self.ensure_sync(handler)(e)  # type: ignore[no-any-return]
-  File "/app/app/__init__.py", line 36, in not_found_error
-    return render_template('errors/404.html'), 404
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
-    return _render(app, template, context)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
-    rv = template.render(context)
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
-    self.environment.handle_exception()
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
-    raise rewrite_traceback_stack(source=source)
-  File "/app/app/templates/errors/404.html", line 1, in top-level template code
-    {% extends "base.html" %}
-  File "/app/app/templates/base.html", line 72, in top-level template code
-    <a class="nav-link {% if request.endpoint == 'admin_panel.index' %}active{% endif %}" href="{{ url_for('admin_panel.index') }}">
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1121, in url_for
-    return self.handle_url_build_error(error, endpoint, values)
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 1110, in url_for
-    rv = url_adapter.build(  # type: ignore[union-attr]
-  File "/root/.local/lib/python3.10/site-packages/werkzeug/routing/map.py", line 901, in build
-    raise BuildError(endpoint, values, method, self)
-werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'admin_panel.index'. Did you mean 'admin.index' instead?
-2026-03-10 09:38:13,082 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:38:51,787 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:38:52,417 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:38:52,603 ERROR: Unhandled exception: 'db_stats' is undefined [in /app/app/__init__.py:51]
+  File "/app/app/routes/verification.py", line 197, in upload_photo
+    task = recognize_image.delay(temp_path)
+  File "/root/.local/lib/python3.10/site-packages/celery/app/task.py", line 463, in delay
+    return self.apply_async(args, kwargs)
+  File "/root/.local/lib/python3.10/site-packages/celery/app/task.py", line 592, in apply_async
+    check_arguments(*(args or ()), **(kwargs or {}))
+TypeError: recognize_image() missing 1 required positional argument: 'model_id'
+2026-05-27 14:09:27,946 INFO: App started [in /app/app/__init__.py:30]
+2026-05-27 14:10:41,021 INFO: App started [in /app/app/__init__.py:30]
+2026-05-27 14:10:41,657 INFO: App started [in /app/app/__init__.py:30]
+2026-05-27 14:10:59,281 ERROR: Error in upload_photo: name 'model_id' is not defined [in /app/app/routes/verification.py:201]
 Traceback (most recent call last):
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 917, in full_dispatch_request
-    rv = self.dispatch_request()
-  File "/root/.local/lib/python3.10/site-packages/flask/app.py", line 902, in dispatch_request
-    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 89, in inner
-    return self._run_view(current_app.ensure_sync(f), *args, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 435, in _run_view
-    return fn(self, *args, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 529, in index
-    return self.render(self._template)
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/base.py", line 371, in render
-    return render_template(template, **kwargs)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 151, in render_template
-    return _render(app, template, context)
-  File "/root/.local/lib/python3.10/site-packages/flask/templating.py", line 132, in _render
-    rv = template.render(context)
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 1295, in render
-    self.environment.handle_exception()
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 942, in handle_exception
-    raise rewrite_traceback_stack(source=source)
-  File "/app/app/templates/admin/index.html", line 1, in top-level template code
-    {% extends 'admin/master.html' %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/master.html", line 1, in top-level template code
-    {% extends admin_base_template %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 34, in top-level template code
-    {% block page_body %}
-  File "/root/.local/lib/python3.10/site-packages/flask_admin/templates/bootstrap4/admin/base.html", line 70, in block 'page_body'
-    {% block body %}{% endblock %}
-  File "/app/app/templates/admin/index.html", line 6, in block 'body'
-    {% if db_stats.error %}
-  File "/root/.local/lib/python3.10/site-packages/jinja2/environment.py", line 490, in getattr
-    return getattr(obj, attribute)
-jinja2.exceptions.UndefinedError: 'db_stats' is undefined
-2026-03-10 09:40:15,267 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:40:15,860 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:42:53,671 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:42:59,501 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:43:00,213 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:44:56,384 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:45:24,841 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:45:47,499 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:45:48,090 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:45:48,494 ERROR: 404 error: 404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again. [in /app/app/__init__.py:35]
-2026-03-10 09:47:59,561 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:48:20,338 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:48:28,037 INFO: App started [in /app/app/__init__.py:30]
-2026-03-10 09:48:28,707 INFO: App started [in /app/app/__init__.py:30]
+  File "/app/app/routes/verification.py", line 197, in upload_photo
+    task = recognize_image.delay(temp_path, model_id)
+NameError: name 'model_id' is not defined
+2026-05-27 14:11:11,744 ERROR: Error in upload_photo: name 'model_id' is not defined [in /app/app/routes/verification.py:201]
+Traceback (most recent call last):
+  File "/app/app/routes/verification.py", line 197, in upload_photo
+    task = recognize_image.delay(temp_path, model_id)
+NameError: name 'model_id' is not defined
+2026-05-27 14:12:56,089 ERROR: Error in upload_photo: name 'model_id' is not defined [in /app/app/routes/verification.py:201]
+Traceback (most recent call last):
+  File "/app/app/routes/verification.py", line 197, in upload_photo
+    task = recognize_image.delay(temp_path, model_id)
+NameError: name 'model_id' is not defined
+2026-05-27 14:14:04,941 INFO: App started [in /app/app/__init__.py:30]
+2026-05-27 14:15:05,618 INFO: App started [in /app/app/__init__.py:30]
+2026-05-27 14:15:11,567 INFO: App started [in /app/app/__init__.py:30]
+2026-05-27 14:15:12,167 INFO: App started [in /app/app/__init__.py:30]
+2026-05-27 14:17:07,517 INFO: App started [in /app/app/__init__.py:30]
